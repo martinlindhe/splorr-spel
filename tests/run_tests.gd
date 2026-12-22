@@ -52,6 +52,7 @@ func _rules() -> void:
 	_band_rules()
 	_fall_rules()
 	_arena_rules()
+	_hole_rules()
 	_glitter_rules()
 	_boarding_rules()
 
@@ -239,6 +240,28 @@ func _fall_rules() -> void:
 
 
 ## The last fight must never leave the band locked out from its own stage.
+## Every hole is marked on both sides, on solid street, with one lamp always lit.
+func _hole_rules() -> void:
+	var map := StageMap.new()
+	add_child(map)
+	var row := StageMap.STREET
+	for n in StageMap.holes().size():
+		var h := StageMap.holes()[n]
+		var from := h.x / StageMap.TILE
+		var to := h.y / StageMap.TILE
+		_check("hole %d is open between two edges" % n, to > from and map.solid(Vector2i(from - 1, row)) and not map.solid(Vector2i(from, row)) and not map.solid(Vector2i(to - 1, row)) and map.solid(Vector2i(to, row)), h)
+		var left := map._lamps[n * 2]
+		var right := map._lamps[n * 2 + 1]
+		_check("hole %d has marks up to both edges" % n, left.position.x + 44 == h.x and right.position.x + 4 == h.y, [left.position, right.position])
+		_check("the marks at hole %d lie on street" % n, map.solid(Vector2i(from - 2, row)) and map.solid(Vector2i(to + 1, row)))
+		var dark := 0
+		for i in 120:
+			map.blink(i / 60.0)
+			dark += int(left.frame_coords.x + right.frame_coords.x == 0)
+		_check("a lamp at hole %d is always lit" % n, dark == 0, dark)
+	map.queue_free()
+
+
 func _arena_rules() -> void:
 	var idle := Controls.new()
 	for number in 5:

@@ -78,6 +78,8 @@ var gate_shut := true
 var back_shut := false
 var _solid := {}
 var _walk := {}
+## Warning lamps, two for each hole: left, right, left, right...
+var _lamps: Array[Sprite2D] = []
 
 
 func _init() -> void:
@@ -119,6 +121,7 @@ func _ready() -> void:
 		layer.set_cell(cell, 0, Vector2i(_walk[cell], 0))
 	add_child(layer)
 	_mirrors()
+	_warnings()
 
 
 ## Picks the paving tile that fits its neighbours.
@@ -166,6 +169,39 @@ func _mirrors() -> void:
 		var row: int = {"lamp": 0, "sign0": 1, "sign1": 2, "sign2": 3}.get(p[0], -1)
 		if row >= 0:
 			_picture(preload("res://assets/stage/shine.png"), Vector2(p[1] * TILE - 20, FLOOR_Y + 3), Rect2(0, row * 26, 72, 26))
+
+
+## A striped kerb and a warning lamp on both sides of every hole.
+func _warnings() -> void:
+	for h in holes():
+		for side in 2:
+			var s := Sprite2D.new()
+			s.texture = preload("res://assets/stage/hole.png")
+			s.hframes = 2
+			s.vframes = 2
+			s.centered = false
+			s.position = Vector2(h.x - 44 if side == 0 else h.y - 4, FLOOR_Y - 48)
+			s.frame_coords = Vector2i(0, side)
+			add_child(s)
+			_lamps.append(s)
+
+
+## The lamps on the two sides take turns, so one of them is always lit.
+func blink(time: float) -> void:
+	for i in _lamps.size():
+		_lamps[i].frame_coords.x = lamp_lit(time, i % 2)
+
+
+static func lamp_lit(time: float, side: int) -> int:
+	return int(fposmod(time + side * 0.5, 1.0) < 0.6)
+
+
+## Where the street is broken, in pixels: x is where a hole begins, y where it ends.
+static func holes() -> Array[Vector2i]:
+	var list: Array[Vector2i] = []
+	for i in GROUND.size() - 1:
+		list.append(Vector2i(GROUND[i][1], GROUND[i + 1][0]) * TILE)
+	return list
 
 
 # --- Standing and bumping ---------------------------------------------------

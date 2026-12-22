@@ -24,7 +24,13 @@ Speeds and jumps are in `LIST` in `scripts/stage/band_member.gd`, the thrown thi
 - Followers cannot be hurt.
 - Each member has 4 hearts, the bassist 6. Whoever runs out sits down, and the next one takes over.
 - Falling into the water costs one heart.
+- Every hole in the street is marked on both sides with a striped yellow edge and a blinking
+  warning lamp on a post. The two lamps take turns, so one is always lit. The posts are only
+  scenery; nobody bumps into them. The water lies a little below the street, moves and catches
+  the light. New holes in `GROUND` get their marks by themselves.
 - When all five are out, "TRY AGAIN" continues from the last jukebox.
+
+![The edge of a hole](images/stage_hole.png)
 
 **Jukeboxes** are checkpoints and wake everybody up with full hearts.
 

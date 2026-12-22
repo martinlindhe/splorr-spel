@@ -177,6 +177,7 @@ func _step(delta: float, input: Controls) -> void:
 		if absf(m.position.x - _cam - view.x / 2.0) < view.x:
 			out.append(m)
 	_drips.tick(delta, out)
+	map.blink(time)
 	_water.queue_redraw()
 	_gate.queue_redraw()
 
@@ -490,23 +491,39 @@ func _arrange(left: float, top: int) -> void:
 	_overhead.position = Vector2(left - floorf(left * 1.3), -top)
 
 
-## Black water in the gaps, with broken lines of light.
+## Moving water in the holes, far enough down not to look like more street. The dark shaft
+## above it breaks the line of the street, and the crests catch the light.
 func _draw_water() -> void:
 	var left := -position.x
-	_water.draw_rect(Rect2(left - 4, StageMap.FLOOR_Y + 8, view.x + 8, 400), Palette.INK)
-	var tones := [Palette.DEEP, Palette.PLUM, Palette.COBALT, Palette.ORCHID]
-	var beat := int(time * 5.0)
-	for g in StageMap.GROUND.size() - 1:
-		var from: int = StageMap.GROUND[g][1] * 32
-		var wide: int = StageMap.GROUND[g + 1][0] * 32 - from
-		if from > left + view.x or from + wide < left:
+	var beat := int(time * 6.0)
+	var holes := StageMap.holes()
+	for n in holes.size():
+		var from := holes[n].x
+		var to := holes[n].y
+		if from > left + view.x or to < left:
 			continue
-		for i in 12:
-			var y := StageMap.FLOOR_Y + 12 + i * 5
-			var long := 6 + posmod(hash(Vector2i(i, beat / 2 + g)), 16)
-			var x := from + posmod(hash(Vector2i(i * 7, beat / 3 + g)), maxi(1, wide - long))
-			_water.draw_rect(Rect2(x, y, long, 1), tones[i % 4])
-
+		var top := StageMap.FLOOR_Y + 14
+		_water.draw_rect(Rect2(from, StageMap.FLOOR_Y, to - from, 24), Palette.BLACK)
+		_water.draw_rect(Rect2(from, top + 6, to - from, 400), Palette.NIGHT)
+		for x in range(from, to, 4):
+			# Two waves that run against each other, in whole pixels.
+			var up := roundi(sin((x + beat * 4) * 0.13) * 1.6 + sin((x - beat * 2) * 0.31))
+			_water.draw_rect(Rect2(x, top - up, 4, 6 + up), Palette.COBALT)
+			_water.draw_rect(Rect2(x, top + 6, 4, 6 - up), Palette.DEEP)
+			if up != 0:
+				_water.draw_rect(Rect2(x, top - up, 4, 1), Palette.ICE if up > 0 else Palette.AZURE)
+		for i in 7:
+			var long := 5 + posmod(hash(Vector2i(i, beat / 3 + n)), 12)
+			var x := from + posmod(hash(Vector2i(i * 7, beat / 4 + n)), to - from - long)
+			_water.draw_rect(Rect2(x, top + 6 + i * 6, long, 1), [Palette.SKY, Palette.COBALT, Palette.AZURE][i % 3])
+		# The warning lamps, mirrored.
+		for side in 2:
+			if StageMap.lamp_lit(time, side) == 0:
+				continue
+			var x := from + 8 if side == 0 else to - 9
+			for i in 6:
+				var half := 2 + posmod(hash(Vector2i(i, beat / 2 + side)), 3 + i / 2)
+				_water.draw_rect(Rect2(x - half, top + 4 + i * 3, half * 2, 1), Palette.GOLD if i < 2 else Palette.ORANGE)
 
 ## Neon fences that close the street until the last fight is won.
 func _draw_gate() -> void:

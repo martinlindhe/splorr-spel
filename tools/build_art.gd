@@ -30,7 +30,7 @@ func _init() -> void:
 		_save(art.call(name), "space/%s.png" % name)
 	for name in ["laser", "mega", "eye_shot", "boom", "noise", "bolt", "pickups", "dizzy"]:
 		_save(art.call(name), "fx/%s.png" % name)
-	for name in ["tiles", "lamp", "signs", "shine", "fence", "vending", "concert", "jukebox"]:
+	for name in ["tiles", "lamp", "signs", "shine", "hole", "fence", "vending", "concert", "jukebox"]:
 		_save(art.call(name), "stage/%s.png" % name)
 	for name in ["buttons", "stick", "icons"]:
 		_save(art.call(name), "ui/%s.png" % name)

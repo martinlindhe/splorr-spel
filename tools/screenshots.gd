@@ -153,6 +153,16 @@ func _stage() -> void:
 	_at(l, StageMap.CONCERT * 32 + 120.0)
 	_play(4.0, _still)
 	await _shot("concert")
+	# The edge of a hole, without monsters in the way.
+	_begin(1)
+	l = main.level as StageLevel
+	for m in l.monsters:
+		m.hp = 0
+		m.queue_free()
+	l.monsters.clear()
+	_at(l, StageMap.holes()[1].x - 90.0)
+	_play(1.0, _still)
+	await _shot("stage_hole")
 
 
 func _at(l: StageLevel, x: float) -> void:

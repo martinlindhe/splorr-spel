@@ -531,6 +531,39 @@ func shine() -> Canvas:
 	return c
 
 
+## Marks where the street ends at a hole: a striped kerb and a warning lamp on a post.
+## 48x60 cells, lamp off and on. Top row for the street left of a hole, which ends at
+## x 44, bottom row for the street right of it, which begins at x 4. The street surface
+## is at y 48.
+func hole() -> Canvas:
+	var c := Canvas.new(96, 120)
+	for row in 2:
+		for on in 2:
+			var cell := Canvas.new(48, 60)
+			var post := 36 if row == 0 else 11
+			if on:
+				for ring in [[11, P.UMBER], [8, P.BROWN], [6, P.WOOD]]:
+					cell.ellipse(post + 1, 17, ring[0], ring[0], ring[1])
+			cell.rect(post, 22, 2, 26, P.ASH)
+			cell.rect(post + 2, 22, 1, 26, P.INK)
+			for y in [28, 36, 44]:
+				cell.rect(post, y, 2, 4, P.EMBER)
+			cell.box(post - 2, 20, 7, 3, P.DUSK, P.STEEL, P.BLACK)
+			cell.box(post - 1, 13, 5, 7, P.AMBER if on else P.RUST, P.CREAM if on else P.BRICK, P.ORANGE if on else P.UMBER)
+			if on:
+				cell.rect(post, 14, 2, 4, P.CREAM)
+			# Slanted stripes, lit along the top.
+			var from := 0 if row == 0 else 4
+			for x in 44:
+				for y in 8:
+					var dark := posmod(x + (y if row == 0 else -y), 12) < 5
+					var tone := P.GOLD if y == 0 else P.WOOD if y == 7 else P.AMBER
+					cell.px(from + x, 48 + y, P.INK if dark else tone)
+			cell.rect(from, 56, 44, 1, P.BLACK)
+			c.blit(cell.img, on * 48, row * 60)
+	return c
+
+
 ## A dark tin fence with old posters, behind the street. 128x64.
 func fence() -> Canvas:
 	var c := Canvas.new(128, 64)
