@@ -230,8 +230,8 @@ func boom() -> Canvas:
 	return c
 
 
-## The singer's scream: arcs of sound, 5 frames of 48x80, right on row 0, left on row 1.
-func scream() -> Canvas:
+## A blast from the noise box: arcs of sound, 5 frames of 48x80, right on row 0, left on row 1.
+func noise() -> Canvas:
 	var c := Canvas.new(48 * 5, 160)
 	var tones := [P.WHITE, P.CREAM, P.GOLD, P.ORANGE, P.EMBER]
 	for r in 2:

@@ -185,11 +185,21 @@ func _band() -> void:
 	_tone(z, 0.0, 0.45, 82.0, 41.0, Wave.SAW, 0.5, 1.5)
 	_tone(z, 0.0, 0.18, 7000.0, 900.0, Wave.NOISE, 0.5, 1.6)
 	_save("bass", z, 0.7)
-	var y := _buffer(0.55)
-	_tone(y, 0.0, 0.5, 620.0, 980.0, Wave.SAW, 0.6, 0.7, 0.05)
-	_tone(y, 0.0, 0.5, 930.0, 1480.0, Wave.PULSE, 0.35, 0.8, 0.06)
-	_tone(y, 0.0, 0.4, 5000.0, 3000.0, Wave.NOISE, 0.2, 1.0)
-	_save("scream", y, 0.6)
+	# The guitarist sings a high note while the guitar flies off.
+	var y := _buffer(0.5)
+	_tone(y, 0.0, 0.12, 392.0, 587.0, Wave.SAW, 0.5, 0.3)
+	_tone(y, 0.09, 0.4, 587.0, 587.0, Wave.SAW, 0.5, 0.9, 0.03)
+	_tone(y, 0.09, 0.4, 1174.0, 1174.0, Wave.SINE, 0.35, 1.0, 0.03)
+	_tone(y, 0.0, 0.19, 500.0, 1700.0, Wave.NOISE, 0.3, 1.2)
+	_save("sing", y, 0.5)
+	# The noise box: bleeps tumbling over a buzz.
+	var q := _buffer(0.5)
+	for k in 6:
+		var f: float = [880.0, 330.0, 1320.0, 220.0, 1760.0, 440.0][k]
+		_tone(q, k * 0.055, 0.09, f, f * (1.8 if k % 2 else 0.5), Wave.SQUARE, 0.5, 0.8)
+	_tone(q, 0.0, 0.48, 70.0, 140.0, Wave.SAW, 0.5, 1.0, 0.08)
+	_tone(q, 0.0, 0.4, 900.0, 4000.0, Wave.NOISE, 0.25, 1.0)
+	_save("noise", q, 0.6)
 	var t := _buffer(0.2)
 	_tone(t, 0.0, 0.19, 500.0, 1700.0, Wave.NOISE, 0.6, 1.2)
 	_save("throw", t, 0.35)

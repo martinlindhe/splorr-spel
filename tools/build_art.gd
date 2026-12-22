@@ -25,7 +25,7 @@ func _init() -> void:
 	var art := WorldArt.new()
 	for name in ["space_sky", "nebula", "space_far", "space_near", "space_front"]:
 		_save(art.call(name), "space/%s.png" % name)
-	for name in ["laser", "mega", "eye_shot", "boom", "scream", "bolt", "pickups", "dizzy"]:
+	for name in ["laser", "mega", "eye_shot", "boom", "noise", "bolt", "pickups", "dizzy"]:
 		_save(art.call(name), "fx/%s.png" % name)
 	for name in ["tiles", "lamp", "signs", "shine", "fence", "vending", "concert", "jukebox"]:
 		_save(art.call(name), "stage/%s.png" % name)

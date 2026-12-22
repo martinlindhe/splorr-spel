@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dt75ggd6qwmsx"
-path="res://.godot/imported/singer.png-31e938f8fd4dc1bbd1d4061cc6cb83c4.ctex"
+uid="uid://ca7rwis0qy2p2"
+path="res://.godot/imported/noise.png-61d02e9c5147bc79b83b3f2ac3a4dfc1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/band/singer.png"
-dest_files=["res://.godot/imported/singer.png-31e938f8fd4dc1bbd1d4061cc6cb83c4.ctex"]
+source_file="res://assets/fx/noise.png"
+dest_files=["res://.godot/imported/noise.png-61d02e9c5147bc79b83b3f2ac3a4dfc1.ctex"]
 
 [params]
 

@@ -7,13 +7,13 @@ extends Sprite2D
 const LIST := [
 	{"id": "guitarist", "name": "GUITARIST", "throws": "guitar", "speed": 158.0, "jump": 432.0, "rest": 0.12, "hearts": 4, "face": 22},
 	{"id": "drummer", "name": "DRUMMER", "throws": "drum", "speed": 150.0, "jump": 486.0, "rest": 0.16, "hearts": 4, "face": 24},
-	{"id": "singer", "name": "SINGER", "throws": "scream", "speed": 192.0, "jump": 432.0, "rest": 0.22, "hearts": 4, "face": 22},
+	{"id": "soundartist", "name": "SOUND ARTIST", "throws": "noise", "speed": 192.0, "jump": 432.0, "rest": 0.22, "hearts": 4, "face": 22},
 	{"id": "keyboardist", "name": "KEYBOARDIST", "throws": "keyboard", "speed": 146.0, "jump": 420.0, "rest": 0.05, "hearts": 4, "face": 24},
 	{"id": "bassist", "name": "BASSIST", "throws": "bolt", "speed": 142.0, "jump": 426.0, "rest": 0.24, "hearts": 6, "face": 23},
 ]
 const SHEETS := {
 	"guitarist": preload("res://assets/band/guitarist.png"), "drummer": preload("res://assets/band/drummer.png"),
-	"singer": preload("res://assets/band/singer.png"), "keyboardist": preload("res://assets/band/keyboardist.png"),
+	"soundartist": preload("res://assets/band/soundartist.png"), "keyboardist": preload("res://assets/band/keyboardist.png"),
 	"bassist": preload("res://assets/band/bassist.png"),
 }
 ## Frames in one direction. See tools/band_art.gd.

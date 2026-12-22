@@ -41,9 +41,9 @@ static func roster() -> Dictionary:
 			"plays": "drum", "skin": pale,
 			"top": [P.DUSK, P.SLATE, P.ASH, P.MIST], "pants": [P.DUSK, P.SLATE, P.STEEL, P.ASH], "boots": boots, "rim": P.PEARL,
 		},
-		# A red hoodie under a suit of straw.
-		"singer": {
-			"plays": "mic", "skin": pale, "top": HOODIE,
+		# An orange hoodie under a shaggy suit of straw and moss.
+		"soundartist": {
+			"plays": "box", "skin": pale, "top": HOODIE,
 			"pants": black_pants, "boots": boots, "rim": P.SAND,
 		},
 		# White cap, glasses, a huge ruff and a glove with lights.
@@ -173,15 +173,16 @@ func _attack(p: Dictionary, i: int, plays: String) -> void:
 				p.holds = plays
 				p.at = p.ha + Vector2(-2, -3)
 				p.angle = -0.25
-		"mic":
-			p.lean = [-3.0, 2.0, 5.0, 5.0, 1.0][i]
-			p.jaw = [1.0, 5.0, 6.0, 5.0, 0.0][i]
-			p.frill = [-2.0, 3.0, 5.0, 4.0, 1.0][i]
-			p.blink = i in [1, 2, 3]
-			p.ha = [Vector2(34, 27), Vector2(38, 28), Vector2(42, 28), Vector2(42, 28), Vector2(32, 38)][i]
-			p.hb = [Vector2(18, 41), Vector2(12, 34), Vector2(9, 29), Vector2(10, 31), Vector2(18, 41)][i]
+		"box":
+			# Turns a knob, holds the box out, and leans back from the blast.
+			p.jaw = 0.0
+			p.lean = [2.0, 1.0, -2.0, -3.0, 0.0][i]
+			p.frill = [-2.0, 1.0, 5.0, 4.0, 1.0][i]
+			p.blink = i in [2, 3]
+			p.at = [Vector2(33, 37), Vector2(36, 35), Vector2(42, 32), Vector2(41, 32), Vector2(35, 37)][i]
+			p.ha = p.at + [Vector2(1, -5), Vector2(-1, -5), Vector2(-6, 2), Vector2(-6, 2), Vector2(-5, 2)][i]
+			p.hb = p.at + Vector2(-4, 4)
 			p.holds = plays
-			p.at = p.ha + Vector2(1, -4)
 
 
 ## On stage at the end.
@@ -194,6 +195,9 @@ func _play(p: Dictionary, i: int, plays: String) -> void:
 	p.holds = plays
 	match plays:
 		"guitar":
+			# Sings at the same time.
+			p.jaw = [5.0, 2.0, 6.0, 3.0][i]
+			p.blink = i == 2
 			p.at = Vector2(24, 40 + p.bob)
 			p.angle = -0.45
 			p.ha = Vector2(22, [36, 40, 44, 40][i] + p.bob)
@@ -212,13 +216,11 @@ func _play(p: Dictionary, i: int, plays: String) -> void:
 			p.at = Vector2(43, 41)
 			p.ha = Vector2(36 + i % 2 * 4, 37)
 			p.hb = Vector2(41, [37, 34, 37, 35][i])
-		"mic":
-			p.jaw = [4.0, 1.0, 5.0, 2.0][i]
+		"box":
 			p.frill = [3.0, 1.0, 4.0, 2.0][i]
-			p.blink = i == 2
-			p.ha = Vector2(38, 27 + p.bob)
-			p.at = p.ha + Vector2(1, -4)
-			p.hb = [Vector2(12, 34), Vector2(10, 28), Vector2(9, 22), Vector2(10, 28)][i]
+			p.at = Vector2(37, 37 + p.bob)
+			p.ha = p.at + [Vector2(-3, -5), Vector2(0, -6), Vector2(3, -5), Vector2(0, -8)][i]
+			p.hb = p.at + Vector2(-4, 4)
 
 
 # --- Body -------------------------------------------------------------------
@@ -242,7 +244,7 @@ func _frame(s: Dictionary, col: int, facing: int) -> Image:
 	match plays:
 		"guitar":
 			_tulle(p, b, tilt)
-		"mic":
+		"box":
 			_straw_back(p, b, tilt)
 
 	# Far arm and far leg, one shade down so the near limbs read in front.
@@ -266,7 +268,7 @@ func _frame(s: Dictionary, col: int, facing: int) -> Image:
 			_shawl(b, tilt)
 		"drum":
 			_overalls(s, b, tilt)
-		"mic":
+		"box":
 			_straw_front(p, b, tilt)
 		"keyboard":
 			_ruffles(b, tilt)
@@ -278,7 +280,7 @@ func _frame(s: Dictionary, col: int, facing: int) -> Image:
 			_hat_head(b, p)
 		"drum":
 			_cap_head(s, b, p)
-		"mic":
+		"box":
 			_straw_head(s, b, p)
 		"keyboard":
 			_ruff_head(s, b, p)
@@ -287,6 +289,8 @@ func _frame(s: Dictionary, col: int, facing: int) -> Image:
 	_shift = 0.0
 	match p.holds:
 		"guitar":
+			if col >= 22 and col < 26:
+				_mic_stand()
 			_guitar(p.at, p.angle)
 		"bass":
 			_bass(p.at, p.angle)
@@ -296,13 +300,13 @@ func _frame(s: Dictionary, col: int, facing: int) -> Image:
 			_keyboard(p.at, p.angle)
 		"stand":
 			_stand(p.at)
-		"mic":
-			_mic(p.at)
+		"box":
+			_noise_box(p.at)
 		"":
 			if plays == "guitar" and (col < 12 or col in [17, 18]):
 				_horn(p.ha, col)
-			elif plays == "mic" and col < 19:
-				_mic(p.ha + Vector2(1, -4))
+			elif plays == "box" and col < 19:
+				_noise_box(p.ha + Vector2(3, 1))
 	if plays == "drum" and col >= 22 and col < 26:
 		for hand in [p.hb, p.ha]:
 			_capsule(_solid(P.SAND), hand, hand + Vector2(9, -1 if hand.y > 35 else -6), 0.8, 0.7)
@@ -311,7 +315,7 @@ func _frame(s: Dictionary, col: int, facing: int) -> Image:
 		"guitar":
 			# The shawl lies over the top of the arm.
 			_poly(_part(SILVER, false), PackedVector2Array([Vector2(19 + tilt, 24 + b), Vector2(26 + tilt, 24 + b), Vector2(28 + tilt, 30 + b), Vector2(23 + tilt, 33 + b), Vector2(18 + tilt, 30 + b)]))
-		"mic":
+		"box":
 			_tuft(Vector2(23 + tilt, 25 + b), 4, 6.0, 9.0, 1)
 		"keyboard":
 			# Two small lamps on the glove.
@@ -345,10 +349,10 @@ func _limb(ramp: Array, skin: Array, a: Vector2, hand: Vector2, r: float, cuff :
 
 # --- Costumes ---------------------------------------------------------------
 
-const HOODIE := [P.UMBER, P.RUST, P.BRICK, P.RED]
+const HOODIE := [P.RUST, P.EMBER, P.ORANGE, P.ORANGE]
 const SILVER := [P.SLATE, P.STEEL, P.MIST, P.WHITE]
 const WHITE_CLOTH := [P.STEEL, P.ASH, P.PEARL, P.WHITE]
-const STRAW := [P.SOIL, P.BROWN, P.TAN, P.SAND]
+const STRAW := [P.SOIL, P.MOSS, P.FERN, P.TAN]
 
 
 ## Two layers of tulle blowing out behind the guitarist.
@@ -398,7 +402,7 @@ func _lightning(b: float, tilt: float) -> void:
 
 ## Straws hanging from a point, fanned out over "wide".
 func _tuft(from: Vector2, count: int, wide: float, long: float, seed_: int) -> void:
-	var tones := [P.TAN, P.PEACH, P.WOOD, P.SAND, P.BROWN]
+	var tones := [P.TAN, P.FERN, P.WOOD, P.LEAF, P.MOSS]
 	for k in count:
 		var t := (k + 0.5) / count * 2.0 - 1.0
 		var end := from + Vector2(t * wide, long + posmod(k * 5 + seed_ * 3, 4))
@@ -488,17 +492,17 @@ func _cap_head(s: Dictionary, b: float, p: Dictionary) -> void:
 func _straw_head(s: Dictionary, b: float, p: Dictionary) -> void:
 	var open: float = p.frill
 	var middle := Vector2(22, 13 + b)
-	var tones := [P.TAN, P.PEACH, P.WOOD, P.SAND, P.TAN, P.BROWN]
-	# Straws stand out all round, more when singing.
+	var tones := [P.TAN, P.FERN, P.LEAF, P.SAND, P.MOSS, P.WOOD]
+	# Straws stand out all round, more when the box is loud.
 	for k in 22:
 		var a := deg_to_rad(65.0 + k * 11.5)
 		var long := 13.0 + open * 0.9 + posmod(k * 7, 5)
 		_capsule(_solid(tones[k % 6]), middle + Vector2.from_angle(a) * 8.0, middle + Vector2.from_angle(a) * long * Vector2(0.95, 1.05), 1.5, 0.6)
 	_ellipse(_part(STRAW, true), middle.x, middle.y, 11, 12)
-	var cloth := [P.UMBER, P.BRICK, P.RED, P.RED]
+	var cloth := [P.RUST, P.EMBER, P.ORANGE, P.ORANGE]
 	_ellipse(_part(cloth, true), 24, 13 + b, 10.5, 11.5)
 	_face(s.skin, b, p)
-	_box(_solid(P.UMBER), 28, 9 + b, 5, 1)
+	_box(_solid(P.RUST), 28, 9 + b, 5, 1)
 	# A black cap under the hood: only its peak sticks out.
 	_capsule(_part([P.BLACK, P.SHADE, P.DUSK, P.STEEL], false), Vector2(26, 7.5 + b), Vector2(37, 8 + b), 1.3, 1.0)
 	# The hood wraps round the face in one piece, with a point at the back of the head.
@@ -510,7 +514,7 @@ func _straw_head(s: Dictionary, b: float, p: Dictionary) -> void:
 	var hem := _solid(P.BRICK)
 	for q in [[Vector2(32.5, 5.5), Vector2(27, 6.5)], [Vector2(27, 6.5), Vector2(24, 11)], [Vector2(24, 11), Vector2(24, 18)], [Vector2(24, 18), Vector2(27, 22.5)], [Vector2(27, 22.5), Vector2(32, 23.5)]]:
 		_capsule(hem, q[0] + Vector2(0, b), q[1] + Vector2(0, b), 0.8, 0.8)
-	_capsule(_solid(P.BRICK), Vector2(19, 5 + b), Vector2(18.5, 20 + b), 0.6, 0.6)
+	_capsule(_solid(P.EMBER), Vector2(19, 5 + b), Vector2(18.5, 20 + b), 0.6, 0.6)
 
 func _ruff_head(s: Dictionary, b: float, p: Dictionary) -> void:
 	_face(s.skin, b, p)
@@ -637,9 +641,25 @@ func _stand(at: Vector2) -> void:
 		_ellipse(_solid(P.EMBER), at.x + 1 + k * 6, at.y + 1.5, 1.6, 1.6)
 
 
-func _mic(at: Vector2) -> void:
-	_capsule(_part([P.INK, P.DUSK, P.STEEL, P.PEARL], false), at + Vector2(-2, 6), at, 1.3, 1.3)
-	_ellipse(_part([P.DUSK, P.STEEL, P.MIST, P.WHITE], false), at.x + 0.5, at.y - 1, 2.6, 2.6)
+## The guitarist sings into a microphone on a stand.
+func _mic_stand() -> void:
+	var pipe := _part([P.INK, P.DUSK, P.STEEL, P.PEARL], false)
+	_capsule(pipe, Vector2(39, 66.5), Vector2(51, 66.5), 1.2, 1.2)
+	_capsule(pipe, Vector2(45, 65), Vector2(45, 24), 0.9, 0.9)
+	_capsule(pipe, Vector2(45, 24), Vector2(41, 20.5), 1.2, 1.4)
+	_ellipse(_part([P.DUSK, P.STEEL, P.MIST, P.WHITE], false), 39.5, 19.5, 2.5, 2.5)
+
+
+## A home made noise machine: loudspeaker, knobs, a lamp and an aerial.
+func _noise_box(at: Vector2) -> void:
+	_capsule(_solid(P.PEARL), at + Vector2(-4, -5), at + Vector2(-6, -13), 0.5, 0.5)
+	_ellipse(_solid(P.EMBER), at.x - 6, at.y - 13.5, 1.3, 1.3)
+	_box(_part([P.INK, P.SLATE, P.STEEL, P.PEARL], false), at.x - 7, at.y - 5, 14, 11)
+	_ellipse(_solid(P.INK), at.x + 3, at.y + 1.5, 3.2, 3.2)
+	_ellipse(_solid(P.ASH), at.x + 3, at.y + 1.5, 1.2, 1.2)
+	_box(_solid(P.MINT), at.x - 5, at.y - 3, 4, 2)
+	_box(_solid(P.GOLD), at.x - 5, at.y + 1, 2, 2)
+	_box(_solid(P.EMBER), at.x - 2, at.y + 3, 2, 2)
 
 
 ## A pale plastic horn that glows a little, swinging in the hand.

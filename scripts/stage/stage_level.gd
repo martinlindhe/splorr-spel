@@ -8,7 +8,7 @@ enum Phase { PLAY, ARENA, OPEN, CONCERT, LOST }
 const START := Vector2(150, StageMap.FLOOR_Y)
 const CAMERA_GRIP := 6.0
 ## Where each member stands on the stage, from its middle, in the order of BandMember.LIST.
-const SPOTS: Array[float] = [-62.0, 118.0, -6.0, 64.0, -118.0]
+const SPOTS: Array[float] = [-6.0, 118.0, -62.0, 64.0, -118.0]
 const CITY_WIDE := 5760
 ## How long the band plays before it flies off into space.
 const SHOW_SECONDS := 6.0
@@ -186,7 +186,7 @@ func _on_threw(member: BandMember, from: Vector2) -> void:
 	_thrown.append(t)
 	_things.add_child(t)
 	Sound.play(t.info.cast)
-	if t.kind in ["scream", "bolt"]:
+	if t.kind in ["noise", "bolt"]:
 		shake(0.12)
 
 
@@ -197,7 +197,7 @@ func _move_thrown(delta: float) -> void:
 			effects.sparks(t.at, 3, Palette.STEEL, 70.0)
 			if t.kind == "drum":
 				Sound.play("drum")
-			elif t.kind != "scream":
+			elif t.kind != "noise":
 				Sound.play("tink")
 		if t.gone or t.spent:
 			continue
@@ -217,9 +217,9 @@ func _move_thrown(delta: float) -> void:
 
 func _bonk(t: Thrown, m: Monster) -> void:
 	# Something that comes from above lands on the head.
-	var high := t.at.y if t.kind != "scream" else m.middle().y
+	var high := t.at.y if t.kind != "noise" else m.middle().y
 	var head := m.was_head(high)
-	var done := m.strike(t.info.damage, high, t.dir, t.kind == "scream")
+	var done := m.strike(t.info.damage, high, t.dir, t.kind == "noise")
 	if t.kind == "guitar":
 		t.spend()
 	if done == 0:
@@ -269,7 +269,7 @@ func _move_globs(delta: float) -> void:
 		g.sprite.frame = int(g.age / 0.08) % 4
 		var gone: bool = map.solid(Vector2i((g.at / 32.0).floor())) or g.at.y > StageMap.FLOOR_Y + 60
 		for t in _thrown:
-			# A scream or anything else in the way bursts the glob.
+			# A blast of noise or anything else in the way bursts the glob.
 			gone = gone or (not t.spent and t.box().has_point(g.at))
 		if _hero_box().grow(3.0).has_point(g.at):
 			gone = true

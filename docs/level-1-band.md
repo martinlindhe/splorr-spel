@@ -7,9 +7,9 @@ follow.
 
 | Member | Attack | Good at |
 | --- | --- | --- |
-| Guitarist: black hat, painted face, silver shawl, tulle and a horn | Throws a **guitar** in an arc, 3 damage | The hardest hit |
+| Guitarist and singer: black hat, painted face, silver shawl, tulle and a horn | Sings and throws a **guitar** in an arc, 3 damage | The hardest hit |
 | Drummer: silver flying cap, moustache, grey overalls | Throws a **drum** that bounces on, 2 damage | The highest jump |
-| Singer: red hoodie under a suit of straw | **Screams**, short range, hits everything in front, 1 damage | The fastest runner, bursts acid |
+| Sound artist: orange hoodie under a shaggy suit of straw and moss, carries a noise box | A **blast of noise** from the box, short range, hits everything in front, 1 damage | The fastest runner, bursts acid |
 | Keyboardist: white cap, glasses, big ruff | Throws a **keyboard** that comes back, 2 damage | Hovers on the ruff while jump is held |
 | Bassist: black fur cap, dark glasses, beard, silver lightning | Sends **lightning** from the bass, straight through everything in its way, 2 damage | Takes the most hits: 6 hearts |
 

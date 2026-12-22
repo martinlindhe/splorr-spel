@@ -89,7 +89,7 @@ func ship(parked := false) -> Image:
 func _heads(f: int) -> void:
 	var hop := f % 2
 	var skin := [P.BROWN, P.TAN, P.SAND, P.GOLD]
-	# Bassist, keyboardist, singer, drummer and guitarist, from the back seat to the front.
+	# Bassist, keyboardist, sound artist, drummer and guitarist, from the back seat to the front.
 	_ellipse(_part(skin, false), -18, -14 + hop, 3.4, 4)
 	_box(_solid(P.ASH), -20, -13 + hop, 6, 4)
 	_box(_solid(P.BLACK), -18, -16 + hop, 4, 2)
@@ -98,8 +98,8 @@ func _heads(f: int) -> void:
 	_box(_solid(P.ICE), -10, -16 - hop, 3, 2)
 	_box(_solid(P.PEARL), -14, -21 - hop, 7, 4)
 	_box(_solid(P.WHITE), -14, -12 - hop, 7, 2)
-	_ellipse(_part([P.BROWN, P.WOOD, P.TAN, P.SAND], false), -4.5, -16 + hop, 5, 6)
-	_ellipse(_part([P.RUST, P.BRICK, P.RED, P.RED], false), -3.5, -16 + hop, 4.2, 5.0)
+	_ellipse(_part([P.MOSS, P.FERN, P.LEAF, P.TAN], false), -4.5, -16 + hop, 5, 6)
+	_ellipse(_part([P.RUST, P.EMBER, P.ORANGE, P.ORANGE], false), -3.5, -16 + hop, 4.2, 5.0)
 	_box(_solid(P.SAND), -3, -16 + hop, 3, 3)
 	_box(_solid(P.INK), -2, -16 + hop, 1, 1)
 	_ellipse(_part(skin, false), 1, -14 - hop, 3.4, 4)

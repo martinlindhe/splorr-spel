@@ -1,11 +1,11 @@
 class_name Thrown
 extends Sprite2D
-## Something the band threw, a scream or a bolt of lightning. How it flies depends on what it is.
+## Something the band threw, a blast of noise or a bolt of lightning. How it flies depends on what it is.
 
 const KINDS := {
-	"guitar": {"art": preload("res://assets/fx/guitar.png"), "frames": 8, "rows": 1, "step": 0.045, "damage": 3, "reach": Vector2(13, 13), "life": 3.0, "sound": "guitar", "cast": "throw"},
+	"guitar": {"art": preload("res://assets/fx/guitar.png"), "frames": 8, "rows": 1, "step": 0.045, "damage": 3, "reach": Vector2(13, 13), "life": 3.0, "sound": "guitar", "cast": "sing"},
 	"drum": {"art": preload("res://assets/fx/drum.png"), "frames": 8, "rows": 1, "step": 0.05, "damage": 2, "reach": Vector2(12, 12), "life": 3.2, "sound": "drum", "cast": "throw"},
-	"scream": {"art": preload("res://assets/fx/scream.png"), "frames": 5, "rows": 2, "step": 0.07, "damage": 1, "reach": Vector2(20, 34), "life": 0.35, "sound": "hit", "cast": "scream"},
+	"noise": {"art": preload("res://assets/fx/noise.png"), "frames": 5, "rows": 2, "step": 0.07, "damage": 1, "reach": Vector2(20, 34), "life": 0.35, "sound": "hit", "cast": "noise"},
 	"keyboard": {"art": preload("res://assets/fx/keyboard.png"), "frames": 8, "rows": 1, "step": 0.03, "damage": 2, "reach": Vector2(15, 10), "life": 2.4, "sound": "keys", "cast": "throw"},
 	"bolt": {"art": preload("res://assets/fx/bolt.png"), "frames": 4, "rows": 2, "step": 0.04, "damage": 2, "reach": Vector2(24, 10), "life": 0.42, "sound": "hit", "cast": "bass"},
 }
@@ -39,7 +39,7 @@ func _init(what: String, from: Vector2, way: int, push: float) -> void:
 			vel = Vector2(way * 330.0 + push, -150.0)
 		"drum":
 			vel = Vector2(way * 190.0 + push, -190.0)
-		"scream":
+		"noise":
 			vel = Vector2(way * 190.0 + push, 0)
 			at += Vector2(way * 26, -4)
 		"keyboard":
@@ -65,7 +65,7 @@ func tick(delta: float, map: StageMap, thrower: Vector2) -> bool:
 			_fall(delta, 900.0)
 			if not spent:
 				landed = _bounce(map)
-		"scream":
+		"noise":
 			at += vel * delta
 		"bolt":
 			at += vel * delta
@@ -91,7 +91,7 @@ func tick(delta: float, map: StageMap, thrower: Vector2) -> bool:
 	var f := int(_age / info.step)
 	# Everything that spins turns the way it was thrown.
 	var turn := f if kind == "bolt" else f * dir
-	frame_coords = Vector2i(mini(f, 4) if kind == "scream" else posmod(turn, info.frames), 0)
+	frame_coords = Vector2i(mini(f, 4) if kind == "noise" else posmod(turn, info.frames), 0)
 	if info.rows == 2:
 		frame_coords.y = 0 if dir > 0 else 1
 	position = at.round()

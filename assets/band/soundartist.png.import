@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnmfcvmu7w10a"
-path="res://.godot/imported/scream.png-6aa263e82a41a7c27b37f5c7da59e2af.ctex"
+uid="uid://bijwfcacpdifi"
+path="res://.godot/imported/soundartist.png-d4454f2840fed29e401df1f0b032e6af.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fx/scream.png"
-dest_files=["res://.godot/imported/scream.png-6aa263e82a41a7c27b37f5c7da59e2af.ctex"]
+source_file="res://assets/band/soundartist.png"
+dest_files=["res://.godot/imported/soundartist.png-d4454f2840fed29e401df1f0b032e6af.ctex"]
 
 [params]
 
