@@ -1,0 +1,353 @@
+extends Node
+## Checks the rules and lets robots play both levels from start to end, without a window:
+##   godot --headless --path . res://tests/run_tests.tscn
+## Pass one or more of rules, game, space, stage0, stage1, stage2 and stage3 after "--" to run
+## only those. They do not depend on each other, so they can run side by side. The part "game"
+## plays in real time unless "--fixed-fps 60" comes before the "--".
+
+const VIEW := Vector2i(640, 360)
+
+var _bad := 0
+var _good := 0
+
+
+func _ready() -> void:
+	Settings.saving = false
+	Settings.sound = false
+	Settings.music = false
+	var wanted := OS.get_cmdline_user_args()
+	for part in ["rules", "game", "space", "stage0", "stage1", "stage2", "stage3"]:
+		if wanted.is_empty() or part in wanted:
+			if part.begins_with("stage"):
+				_stage(part.right(1).to_int())
+			else:
+				await call("_" + part)
+	print("%d checks passed, %d failed" % [_good, _bad])
+	get_tree().quit(1 if _bad else 0)
+
+
+func _check(what: String, ok: bool, seen: Variant = "") -> void:
+	if ok:
+		_good += 1
+	else:
+		_bad += 1
+		printerr("FAILED: %s %s" % [what, seen])
+
+
+func _add(level: Level) -> Level:
+	level.set_view(VIEW)
+	add_child(level)
+	return level
+
+
+# --- Rules ------------------------------------------------------------------
+
+func _rules() -> void:
+	_check("phone 2400x1080 shows 800x360", Main.view_for(Vector2i(2400, 1080)) == Vector2i(800, 360))
+	_check("iPhone 2556x1179 shows 852x393", Main.view_for(Vector2i(2556, 1179)) == Vector2i(852, 393))
+	_check("tablet 2048x1536 shows 682x512", Main.view_for(Vector2i(2048, 1536)) == Vector2i(682, 512))
+	_same_speed()
+	_boss_rules()
+	_head_hits()
+	_band_rules()
+	_fall_rules()
+
+
+func _run_and_jump(rate: int) -> Array:
+	var l := _add(StageLevel.new()) as StageLevel
+	for m in l.monsters:
+		m.queue_free()
+	l.monsters.clear()
+	var c := Controls.new()
+	c.move.x = 1.0
+	var top := INF
+	for i in rate * 2:
+		c.jump = i == rate / 2
+		c.jump_held = i >= rate / 2
+		l.tick(1.0 / rate, c)
+		top = minf(top, l.band.body.at.y)
+	var out := [l.band.body.at.x, top]
+	l.queue_free()
+	return out
+
+
+func _same_speed() -> void:
+	var slow := _run_and_jump(60)
+	var fast := _run_and_jump(120)
+	_check("60 and 120 Hz run equally far", absf(slow[0] - fast[0]) < 4.0, [slow, fast])
+	_check("60 and 120 Hz jump equally high", absf(slow[1] - fast[1]) < 2.0, [slow, fast])
+	var spots := []
+	for rate in [60, 120]:
+		var l := _add(SpaceLevel.new()) as SpaceLevel
+		var c := Controls.new()
+		for i in rate * 4:
+			c.move = Vector2(0.4, 1.0) if i > rate * 3 else Vector2.ZERO
+			l.tick(1.0 / rate, c)
+		spots.append(l.ship.at)
+		l.queue_free()
+	_check("60 and 120 Hz fly equally far", spots[0].distance_to(spots[1]) < 5.0, spots)
+
+
+func _boss_rules() -> void:
+	var ant := SpaceAnt.new()
+	ant.state = SpaceAnt.State.HOVER
+	_check("six wings", ant.wings_left() == 6)
+	_check("head is safe with six wings", not ant.hit(6, 50) and ant.head_hp == SpaceAnt.HEAD_HP)
+	add_child(ant)
+	for i in 5:
+		ant.hit(i, 99)
+	_check("head is safe with one wing", not ant.hit(6, 50) and ant.head_hp == SpaceAnt.HEAD_HP)
+	ant.hit(5, 99)
+	_check("head is open without wings", ant.exposed() and ant.hit(6, 1) and ant.head_hp == SpaceAnt.HEAD_HP - 1)
+	ant.hit(6, 99)
+	_check("a hit head kills it", ant.state == SpaceAnt.State.DYING)
+	ant.queue_free()
+
+
+func _head_hits() -> void:
+	var map := StageMap.new()
+	for kind in Monster.KINDS:
+		var m := Monster.new(kind, map, Vector2(200, 320))
+		var low := m.strike(1, 318.0, 1)
+		var high := m.strike(1, 320.0 - m.info.tall + 2.0, 1)
+		_check("%s: head hits hurt twice as much" % kind, high == 2 and low == (0 if kind == "crab" else 1), [low, high])
+		m.free()
+	map.free()
+
+
+func _band_rules() -> void:
+	var l := _add(StageLevel.new()) as StageLevel
+	for m in l.monsters:
+		m.queue_free()
+	l.monsters.clear()
+	var idle := Controls.new()
+	var c := Controls.new()
+	for number in [1, 2, 3, 0]:
+		c.pick = number
+		l.tick(1.0 / 60.0, c)
+		_check("can switch to number %d" % number, l.band.order[0] == number)
+	_check("nobody is lost when switching", l.band.order.size() == 4 and l.band.order.reduce(func(a, b): return a + b, 0) == 6, l.band.order)
+	var seen := {}
+	c.pick = -1
+	for i in 4:
+		c.swap = true
+		l.tick(1.0 / 60.0, c)
+		seen[l.band.order[0]] = true
+	_check("the change button goes through all four", seen.size() == 4, seen.keys())
+	# Every member throws their own thing.
+	for number in 4:
+		l.band.pick(number)
+		var hit := Controls.new()
+		hit.attack = true
+		l._thrown.clear()
+		for i in 30:
+			l.tick(1.0 / 60.0, hit)
+			if l._thrown:
+				break
+		_check("%s throws a %s" % [BandMember.LIST[number].name, BandMember.LIST[number].throws], l._thrown.size() == 1 and l._thrown[0].kind == BandMember.LIST[number].throws)
+		for i in 60:
+			l.tick(1.0 / 60.0, idle)
+	# The others keep up over jumps and stop on solid ground.
+	for k in 1500:
+		var go := Robots.stage(l)
+		l.tick(1.0 / 60.0, go)
+		if k % 250 == 249:
+			for i in 90:
+				l.tick(1.0 / 60.0, idle)
+			for m in l.band.members:
+				_check("%s stands on something" % m.info.name, m.on_floor and l.map.floor_between(m.at.x, 9.0, m.at.y, m.at.y + 1.0, false) < INF, m.at)
+				_check("%s keeps up" % m.info.name, m.at.distance_to(l.band.body.at) < 260.0, [m.at, l.band.body.at])
+	l.queue_free()
+
+
+func _fall_rules() -> void:
+	var l := _add(StageLevel.new()) as StageLevel
+	var idle := Controls.new()
+	l.band.gather(Vector2(26 * 32, 320))
+	l.band.body.at = Vector2(26 * 32, 330)
+	l.band._last_floor = Vector2(700, 320)
+	for i in 60:
+		l.tick(1.0 / 60.0, idle)
+	_check("falling into the water costs one heart", l.band.leader().hearts == BandMember.MAX_HEARTS - 1, l.band.leader().hearts)
+	_check("and puts the band back on land", l.band.body.on_floor and absf(l.band.body.at.x - 700.0) < 5.0, l.band.body.at)
+	var lost := [false]
+	l.failed.connect(func(): lost[0] = true)
+	for i in 40:
+		l.band.safe = 0.0
+		l.band.hurt(1)
+		l.tick(1.0 / 60.0, idle)
+	_check("the level is lost when all four are out", lost[0])
+	l.retry()
+	_check("trying again wakes everybody", l.band.members.all(func(m): return m.hearts == BandMember.MAX_HEARTS))
+	l.queue_free()
+
+
+# --- Whole levels -----------------------------------------------------------
+
+func _space() -> void:
+	var l := _add(SpaceLevel.new()) as SpaceLevel
+	var done := [false]
+	l.finished.connect(func(): done[0] = true)
+	var hits := 0
+	var ant_at := 0.0
+	while not done[0] and l.time < 260.0:
+		var before := l.ship.hearts
+		l.tick(1.0 / 60.0, Robots.space(l))
+		l.update_camera(1.0 / 60.0)
+		if l.ship.hearts < before:
+			hits += 1
+			l.ship.hearts = maxi(l.ship.hearts, 3)
+		if l.boss and ant_at == 0.0:
+			ant_at = l.time
+	_check("a robot can finish level 1", done[0], [l.time, l.phase])
+	print("Level 1: ant after %.0f s, done after %.0f s, %d hits taken, %d points" % [ant_at, l.time, hits, l.score])
+	l.queue_free()
+
+
+## 30 frames a second is the slowest the game supports, so this also tests that.
+func _stage(first: int) -> void:
+	var l := _add(StageLevel.new()) as StageLevel
+	var done := [false]
+	l.finished.connect(func(): done[0] = true)
+	l.band.pick(first)
+	var hits := 0
+	var far := 0.0
+	var stuck := 0.0
+	while not done[0] and l.time < 300.0 and stuck < 30.0:
+		var hearts := l.band.leader().hearts
+		l.tick(1.0 / 30.0, Robots.stage(l))
+		l.update_camera(1.0 / 30.0)
+		if l.band.leader().hearts < hearts:
+			hits += 1
+		l.band.leader().hearts = maxi(l.band.leader().hearts, 3)
+		stuck += 1.0 / 30.0
+		if l.band.body.at.x > far + 20.0 or l.phase != StageLevel.Phase.PLAY:
+			far = maxf(far, l.band.body.at.x)
+			stuck = 0.0
+	var who: String = BandMember.LIST[first].name
+	_check("%s can finish level 2" % who, done[0], ["column", l.band.body.at.x / 32.0, "phase", l.phase, "time", l.time, "monsters", l._fighting()])
+	print("Level 2 with %s: done after %.0f s, %d hits taken, %d points" % [who, l.time, hits, l.score])
+	l.queue_free()
+
+
+# --- The whole game, played with fingers ------------------------------------
+
+## Sends a real touch to the window, at a spot given in game pixels.
+func _finger(at: Vector2, down: bool, index := 0) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.position = get_tree().root.get_final_transform() * at
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+func _slide(at: Vector2, index := 0) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = index
+	e.position = get_tree().root.get_final_transform() * at
+	Input.parse_input_event(e)
+
+
+func _tap(at: Vector2, index := 0) -> void:
+	_finger(at, true, index)
+	await _frames(3)
+	_finger(at, false, index)
+	await _frames(2)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().process_frame
+
+
+func _until(done: Callable, frames := 600) -> bool:
+	for i in frames:
+		if done.call():
+			return true
+		await get_tree().process_frame
+	return false
+
+
+func _button(main: Main, text: String) -> Vector2:
+	for b: Button in main.menu.get_node("Buttons").get_children():
+		if b.text == text:
+			return b.get_global_rect().get_center()
+	_check("there is a button %s" % text, false)
+	return Vector2.ZERO
+
+
+func _game() -> void:
+	var main: Main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _frames(5)
+	_check("starts on the title", main.number == 0 and main.menu.visible)
+	await _tap(_button(main, "PLAY"))
+	_check("PLAY starts level 1", await _until(func(): return main.number == 1 and main._dim == 0.0))
+	var space := main.level as SpaceLevel
+	_check("the ship flies in", await _until(func(): return space.phase == SpaceLevel.Phase.FLY))
+	_check("touch controls are shown", main.touch.visible)
+	# Stick with one finger, fire with another at the same time.
+	var before := space.ship.at
+	_finger(Vector2(100, 250), true, 0)
+	_slide(Vector2(130, 290), 0)
+	_finger(main.touch.size + Vector2(-48, -56), true, 1)
+	await _frames(20)
+	_check("the stick steers the ship", space.ship.at.x > before.x + 15.0 and space.ship.at.y > before.y + 15.0, [before, space.ship.at])
+	_check("the fire button shoots", space._shots.size() > 1, space._shots.size())
+	_finger(Vector2(130, 290), false, 0)
+	_finger(main.touch.size + Vector2(-48, -56), false, 1)
+	await _frames(80)
+	before = space.ship.at
+	await _frames(20)
+	_check("letting go stops the ship and the shots", before.distance_to(space.ship.at) < 1.0 and space._shots.is_empty(), [before, space.ship.at, space._shots.size()])
+	# Pause and continue.
+	await _tap(main.hud.global_position + Vector2(main.hud.size.x - 20, 18))
+	_check("the pause button pauses", main.menu.visible and main.menu.page == Menu.Page.PAUSE)
+	var then := space.time
+	await _frames(20)
+	_check("nothing moves while paused", space.time == then)
+	await _tap(_button(main, "CONTINUE"))
+	await _frames(5)
+	_check("CONTINUE goes on", not main.menu.visible and space.time > then)
+	# Win level 1.
+	space.start_at_boss()
+	_check("the ant comes", await _until(func(): return space.boss != null))
+	for i in 6:
+		space.boss.state = SpaceAnt.State.HOVER
+		space.boss.hit(i, 99)
+	space.boss.hit(6, 99)
+	_check("level 2 follows level 1", await _until(func(): return main.number == 2 and main._dim == 0.0, 1500))
+	var stage := main.level as StageLevel
+	_check("the score is carried over", stage.score >= 5000, stage.score)
+	# The four and their buttons.
+	await _tap(main.hud.global_position + Vector2(6 + 2 * 40 + 17, 20))
+	_check("tapping a portrait picks that one", stage.band.order[0] == 2, stage.band.order)
+	await _tap(main.touch.size + Vector2(-56, -122))
+	_check("the change button changes", stage.band.order[0] != 2, stage.band.order)
+	await _frames(20)
+	_finger(main.touch.size + Vector2(-44, -52), true, 1)
+	_check("the jump button jumps", await _until(func(): return not stage.band.body.on_floor, 20))
+	_finger(main.touch.size + Vector2(-44, -52), false, 1)
+	_check("and it lands again", await _until(func(): return stage.band.body.on_floor, 120))
+	_finger(main.touch.size + Vector2(-110, -38), true, 1)
+	_check("the attack button throws", await _until(func(): return not stage._thrown.is_empty(), 60))
+	_finger(main.touch.size + Vector2(-110, -38), false, 1)
+	# Lose, and try again.
+	for i in 40:
+		stage.band.safe = 0.0
+		if stage.phase != StageLevel.Phase.LOST:
+			stage.band.hurt(1)
+		await _frames(1)
+	_check("losing asks for another try", await _until(func(): return main.menu.visible and main.menu.page == Menu.Page.LOST))
+	await _frames(5)
+	await _tap(_button(main, "TRY AGAIN"))
+	_check("TRY AGAIN goes on in the same level", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level == stage)
+	_check("with everybody awake", stage.band.members.all(func(m): return m.awake()))
+	# The end, and back to the title.
+	stage.finished.emit()
+	_check("the end is shown", await _until(func(): return main.menu.visible and main.menu.page == Menu.Page.END))
+	await _frames(5)
+	await _tap(_button(main, "TITLE"))
+	_check("TITLE goes back", await _until(func(): return main.number == 0 and main._dim == 0.0))
+	main.queue_free()
+	await _frames(2)

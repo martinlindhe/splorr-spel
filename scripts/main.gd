@@ -1,0 +1,216 @@
+class_name Main
+extends Node
+## Draws the running level on a small screen, enlarges it by a whole number, and moves
+## between title, levels and menus.
+
+const FADE_STEPS := 6
+const FADE_SECONDS := 0.07
+
+var level: Level
+## 1 or 2 while a level is loaded, 0 on the title screen.
+var number := 0
+var total := 0
+
+var _shader := ShaderMaterial.new()
+var _dim := 0.0
+var _dim_goal := 0.0
+var _then := Callable()
+## Space on each side that a camera notch or rounded corner takes, in game pixels.
+var _safe := Rect2()
+
+@onready var picture: SubViewportContainer = $Picture
+@onready var screen: SubViewport = $Picture/Screen
+@onready var hud: Hud = $Interface/Hud
+@onready var touch: TouchPad = $Interface/TouchPad
+@onready var menu: Menu = $Interface/Menu
+
+
+func _ready() -> void:
+	get_window().size_changed.connect(_fit_window)
+	_fit_window()
+	_shader.shader = preload("res://scripts/picture.gdshader")
+	_shader.set_shader_parameter("shades", ImageTexture.create_from_image(Palette.shades(FADE_STEPS)))
+	_shader.set_shader_parameter("nearest", preload("res://assets/ui/palette_lookup.png"))
+	picture.material = _shader
+	menu.chosen.connect(_on_chosen)
+	hud.pause_pressed.connect(pause)
+	show_title()
+
+
+# --- Going from one thing to the next ---------------------------------------
+
+func show_title() -> void:
+	_load(SpaceLevel.new(), 0)
+	(level as SpaceLevel).show_off()
+	Sound.music("space")
+	menu.open(Menu.Page.TITLE)
+
+
+func start(which: int, keep_score := false) -> void:
+	if not keep_score:
+		total = 0
+	_load(SpaceLevel.new() if which == 1 else StageLevel.new(), which)
+	level.score = total
+	Sound.music("space" if which == 1 else "stage")
+	menu.close()
+	hud.announce("LEVEL %d" % which, "SPACE. THE LOUD ONE." if which == 1 else "LATE FOR THE GIG")
+
+
+func _load(next: Level, which: int) -> void:
+	if level:
+		level.queue_free()
+		screen.remove_child(level)
+	level = next
+	number = which
+	level.finished.connect(_on_finished)
+	level.failed.connect(_on_failed)
+	screen.add_child(level)
+	level.set_view(_view())
+	hud.show_level(level if which > 0 else null)
+	touch.show_level(which)
+
+
+## Fades to black, does something, and fades back in.
+func fade(then: Callable) -> void:
+	_dim_goal = FADE_STEPS
+	_then = then
+
+
+func pause() -> void:
+	if number > 0 and not menu.visible and not _then.is_valid():
+		menu.open(Menu.Page.PAUSE)
+		Sound.play("select")
+
+
+func _on_finished() -> void:
+	total = level.score
+	if number == 1:
+		fade(func(): start(2, true))
+		return
+	var record := total > Settings.best
+	if record:
+		Settings.best = total
+		Settings.write()
+	menu.show_end(total, record)
+
+
+func _on_failed() -> void:
+	var here := level
+	await get_tree().create_timer(1.3).timeout
+	if level == here:
+		menu.open(Menu.Page.LOST)
+
+
+func _on_chosen(what: String) -> void:
+	Sound.play("select")
+	match what:
+		"level1":
+			fade(func(): start(1))
+		"level2":
+			fade(func(): start(2))
+		"continue":
+			menu.close()
+		"retry":
+			if level is StageLevel and menu.page == Menu.Page.LOST:
+				fade(func():
+					(level as StageLevel).retry()
+					menu.close())
+			else:
+				var which := number
+				fade(func(): start(which))
+		"title":
+			fade(show_title)
+		"sound":
+			Settings.sound = not Settings.sound
+			Settings.write()
+		"music":
+			Settings.music = not Settings.music
+			Settings.write()
+			Sound.refresh()
+
+
+func _notification(what: int) -> void:
+	# A phone call or a switch to another app pauses the game.
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if is_node_ready():
+			pause()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		_back()
+
+
+func _back() -> void:
+	if menu.visible and menu.page == Menu.Page.PAUSE:
+		menu.close()
+	elif not menu.visible:
+		pause()
+
+
+# --- Screen -----------------------------------------------------------------
+
+## Game pixels to show for a window: the largest whole-number enlargement that still
+## fits 640x360, with all remaining room used to show more of the world.
+static func view_for(window: Vector2i) -> Vector2i:
+	var times := maxi(1, mini(window.x / 640, window.y / 360))
+	return Vector2i(maxi(640, window.x / times), maxi(360, window.y / times))
+
+
+func _view() -> Vector2i:
+	return view_for(get_window().size)
+
+
+## Godot's own integer scaling would leave black bars instead of filling the window.
+func _fit_window() -> void:
+	var window := get_window().size
+	var view := view_for(window)
+	if get_window().content_scale_size != view:
+		get_window().content_scale_size = view
+	var times := maxf(1.0, float(window.x) / view.x)
+	_safe = Rect2(Vector2.ZERO, view)
+	if OS.has_feature("mobile"):
+		var area := DisplayServer.get_display_safe_area()
+		_safe = _safe.intersection(Rect2(Vector2(area.position) / times, Vector2(area.size) / times))
+	if is_node_ready():
+		_place_interface()
+
+
+func _place_interface() -> void:
+	for c: Control in [hud, touch, menu]:
+		c.position = _safe.position.ceil()
+		c.size = _safe.size.floor()
+
+
+func _process(delta: float) -> void:
+	delta = minf(delta, 0.05)
+	var view := _view()
+	# Two spare columns cover the sub-pixel shift.
+	if screen.size != view + Vector2i(2, 0):
+		screen.size = view + Vector2i(2, 0)
+		_place_interface()
+	level.set_view(view)
+	_fade(delta)
+	var playing := not menu.visible or menu.page in [Menu.Page.TITLE, Menu.Page.END]
+	Sound.hush(not playing)
+	touch.visible = touch.wanted and not menu.visible
+	if playing:
+		var input := Controls.read() if not menu.visible else Controls.new()
+		if hud.picked >= 0:
+			input.pick = hud.picked
+		level.tick(delta, input)
+	hud.picked = -1
+	picture.position = Vector2(-level.update_camera(delta if playing else 0.0), 0)
+
+
+func _fade(delta: float) -> void:
+	_dim = move_toward(_dim, _dim_goal, delta / FADE_SECONDS)
+	if _dim >= FADE_STEPS and _then.is_valid():
+		var then := _then
+		_then = Callable()
+		_dim_goal = 0.0
+		then.call()
+	var held := 2.0 if menu.visible and menu.page in [Menu.Page.PAUSE, Menu.Page.LOST] else 0.0
+	_shader.set_shader_parameter("dim", int(maxf(_dim, held)))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		_back()

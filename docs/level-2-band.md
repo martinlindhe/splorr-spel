@@ -1,0 +1,52 @@
+# Level 2: the band
+
+A side-scrolling platformer. The player steers one of four band members and the other three
+follow.
+
+![The band](images/band.png)
+
+| Member | Attack | Good at |
+| --- | --- | --- |
+| Hacker | Throws a **guitar** in an arc, 3 damage | The hardest hit |
+| Ant | Throws a **drum** that bounces on, 2 damage | The highest jump |
+| Lizard | **Screams**, short range, hits everything in front, 1 damage | The fastest runner, bursts acid |
+| Robot | Throws a **cymbal** that comes back, 2 damage | Hovers while jump is held |
+
+Speeds and jumps are in `LIST` in `scripts/stage/band_member.gd`, the thrown things in
+`scripts/stage/thrown.gd`.
+
+## Switching and following
+
+- The change button goes to the next one. Tapping a portrait, or 1 to 4, picks that one.
+- The followers run along the leader's own path a moment later, so they make every jump the
+  leader made. They never stop in the air. (`scripts/stage/band.gd`)
+- Followers cannot be hurt.
+- Each member has 4 hearts. Whoever runs out sits down, and the next one takes over.
+- Falling into the water costs one heart.
+- When all four are out, "TRY AGAIN" continues from the last jukebox.
+
+**Jukeboxes** are checkpoints and wake everybody up with full hearts.
+
+## Monsters from outer space
+
+![Monsters of both levels](images/monsters.png)
+
+| Monster | Hits | What it does |
+| --- | --- | --- |
+| Slime | 5 | Hops towards the band |
+| Floater | 4 | Hovers, then dives |
+| Crab | 6 | Has a shell: only its eyes can be hurt |
+| Worm | 6 | Spits acid in an arc |
+
+**Hits on the head hurt twice as much and give double points.** That is the "BONK!".
+Every seventh beaten monster leaves a heart.
+
+## The end
+
+A neon gate closes the street until three waves of monsters are beaten. After that the
+band walks up on its stage and plays, and even the monsters dance.
+
+![The concert](images/concert.png)
+
+The whole level (ground, walkways, crates, monsters, jukeboxes and waves) is laid out as
+lists in `scripts/stage/stage_map.gd`, counted in tiles of 32 pixels.
