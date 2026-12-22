@@ -173,11 +173,18 @@ func _band() -> void:
 	_tone(d, 0.0, 0.3, 210.0, 60.0, Wave.SINE, 1.0, 2.0)
 	_tone(d, 0.0, 0.14, 6000.0, 2000.0, Wave.NOISE, 0.4, 2.5)
 	_save("drum", d, 0.8)
-	var c := _buffer(1.0)
-	_tone(c, 0.0, 1.0, 11000.0, 9000.0, Wave.NOISE, 0.7, 3.0)
-	_tone(c, 0.0, 0.7, 5200.0, 5100.0, Wave.SQUARE, 0.12, 3.0)
-	_tone(c, 0.0, 0.7, 7430.0, 7400.0, Wave.SQUARE, 0.10, 3.0)
-	_save("cymbal", c, 0.5)
+	# An old tape keyboard, a little out of tune.
+	var c := _buffer(0.7)
+	for n in [60, 63, 67, 72]:
+		_tone(c, 0.0, 0.7, _hz(n), _hz(n) * 0.985, Wave.SAW, 0.3, 1.6, 0.012)
+	_tone(c, 0.0, 0.05, 3000.0, 900.0, Wave.NOISE, 0.5, 1.5)
+	_save("keys", c, 0.55)
+	# One low string and a crack of lightning.
+	var z := _buffer(0.6)
+	_pluck(z, 0.0, 0.6, _hz(28), 0.9, 2.5)
+	_tone(z, 0.0, 0.45, 82.0, 41.0, Wave.SAW, 0.5, 1.5)
+	_tone(z, 0.0, 0.18, 7000.0, 900.0, Wave.NOISE, 0.5, 1.6)
+	_save("bass", z, 0.7)
 	var y := _buffer(0.55)
 	_tone(y, 0.0, 0.5, 620.0, 980.0, Wave.SAW, 0.6, 0.7, 0.05)
 	_tone(y, 0.0, 0.5, 930.0, 1480.0, Wave.PULSE, 0.35, 0.8, 0.06)

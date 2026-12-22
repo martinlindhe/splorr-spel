@@ -7,8 +7,8 @@ enum Phase { PLAY, ARENA, OPEN, CONCERT, LOST }
 
 const START := Vector2(150, StageMap.FLOOR_Y)
 const CAMERA_GRIP := 6.0
-## Where hacker, ant, lizard and robot stand on the stage, from its middle.
-const SPOTS: Array[float] = [-88.0, 84.0, -30.0, 28.0]
+## Where each member stands on the stage, from its middle, in the order of BandMember.LIST.
+const SPOTS: Array[float] = [-62.0, 118.0, -6.0, 64.0, -118.0]
 const CITY_WIDE := 5760
 ## How long the band plays before it flies off into space.
 const SHOW_SECONDS := 6.0
@@ -185,8 +185,8 @@ func _on_threw(member: BandMember, from: Vector2) -> void:
 	var t := Thrown.new(member.info.throws, from, band.facing(), band.body.vel.x * 0.5)
 	_thrown.append(t)
 	_things.add_child(t)
-	Sound.play("scream" if t.kind == "scream" else "throw")
-	if t.kind == "scream":
+	Sound.play(t.info.cast)
+	if t.kind in ["scream", "bolt"]:
 		shake(0.12)
 
 
@@ -195,8 +195,10 @@ func _move_thrown(delta: float) -> void:
 	for t in _thrown:
 		if t.tick(delta, map, hand):
 			effects.sparks(t.at, 3, Palette.STEEL, 70.0)
-			if t.kind != "scream":
-				Sound.play("drum" if t.kind == "drum" else "tink")
+			if t.kind == "drum":
+				Sound.play("drum")
+			elif t.kind != "scream":
+				Sound.play("tink")
 		if t.gone or t.spent:
 			continue
 		for m in monsters:

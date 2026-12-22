@@ -1,7 +1,7 @@
 extends Node
 ## Checks the rules and lets robots play both levels from start to end, without a window:
 ##   godot --headless --path . res://tests/run_tests.tscn
-## Pass one or more of rules, game, space, stage0, stage1, stage2 and stage3 after "--" to run
+## Pass one or more of rules, game, space and stage0 to stage4 after "--" to run
 ## only those. They do not depend on each other, so they can run side by side. The part "game"
 ## plays in real time unless "--fixed-fps 60" comes before the "--".
 
@@ -16,7 +16,7 @@ func _ready() -> void:
 	Settings.sound = false
 	Settings.music = false
 	var wanted := OS.get_cmdline_user_args()
-	for part in ["rules", "game", "space", "stage0", "stage1", "stage2", "stage3"]:
+	for part in ["rules", "game", "space", "stage0", "stage1", "stage2", "stage3", "stage4"]:
 		if wanted.is_empty() or part in wanted:
 			if part.begins_with("stage"):
 				_stage(part.right(1).to_int())
@@ -122,20 +122,20 @@ func _band_rules() -> void:
 	l.monsters.clear()
 	var idle := Controls.new()
 	var c := Controls.new()
-	for number in [1, 2, 3, 0]:
+	for number in [1, 2, 3, 4, 0]:
 		c.pick = number
 		l.tick(1.0 / 60.0, c)
 		_check("can switch to number %d" % number, l.band.order[0] == number)
-	_check("nobody is lost when switching", l.band.order.size() == 4 and l.band.order.reduce(func(a, b): return a + b, 0) == 6, l.band.order)
+	_check("nobody is lost when switching", l.band.order.size() == 5 and l.band.order.reduce(func(a, b): return a + b, 0) == 10, l.band.order)
 	var seen := {}
 	c.pick = -1
-	for i in 4:
+	for i in 5:
 		c.swap = true
 		l.tick(1.0 / 60.0, c)
 		seen[l.band.order[0]] = true
-	_check("the change button goes through all four", seen.size() == 4, seen.keys())
+	_check("the change button goes through all five", seen.size() == 5, seen.keys())
 	# Every member throws their own thing.
-	for number in 4:
+	for number in 5:
 		l.band.pick(number)
 		var hit := Controls.new()
 		hit.attack = true
@@ -168,7 +168,7 @@ func _fall_rules() -> void:
 	l.band._last_floor = Vector2(700, 320)
 	for i in 60:
 		l.tick(1.0 / 60.0, idle)
-	_check("falling into the water costs one heart", l.band.leader().hearts == BandMember.MAX_HEARTS - 1, l.band.leader().hearts)
+	_check("falling into the water costs one heart", l.band.leader().hearts == l.band.leader().info.hearts - 1, l.band.leader().hearts)
 	_check("and puts the band back on land", l.band.body.on_floor and absf(l.band.body.at.x - 700.0) < 5.0, l.band.body.at)
 	var lost := [false]
 	l.failed.connect(func(): lost[0] = true)
@@ -176,9 +176,9 @@ func _fall_rules() -> void:
 		l.band.safe = 0.0
 		l.band.hurt(1)
 		l.tick(1.0 / 60.0, idle)
-	_check("the level is lost when all four are out", lost[0])
+	_check("the level is lost when all five are out", lost[0])
 	l.retry()
-	_check("trying again wakes everybody", l.band.members.all(func(m): return m.hearts == BandMember.MAX_HEARTS))
+	_check("trying again wakes everybody", l.band.members.all(func(m): return m.hearts == m.info.hearts))
 	l.queue_free()
 
 
@@ -285,7 +285,7 @@ func _game() -> void:
 	_check("PLAY starts level 1", await _until(func(): return main.number == 1 and main._dim == 0.0))
 	var stage := main.level as StageLevel
 	_check("touch controls are shown", main.touch.visible)
-	# The four and their buttons.
+	# The five and their buttons.
 	await _tap(main.hud.global_position + Vector2(6 + 2 * 40 + 17, 20))
 	_check("tapping a portrait picks that one", stage.band.order[0] == 2, stage.band.order)
 	await _tap(main.touch.size + Vector2(-56, -122))

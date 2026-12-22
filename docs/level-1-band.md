@@ -1,29 +1,30 @@
 # Level 1: the band
 
-A side-scrolling platformer. The player steers one of four band members and the other three
+A side-scrolling platformer. The player steers one of five band members and the other four
 follow.
 
 ![The band](images/band.png)
 
 | Member | Attack | Good at |
 | --- | --- | --- |
-| Hacker | Throws a **guitar** in an arc, 3 damage | The hardest hit |
-| Ant | Throws a **drum** that bounces on, 2 damage | The highest jump |
-| Lizard | **Screams**, short range, hits everything in front, 1 damage | The fastest runner, bursts acid |
-| Robot | Throws a **cymbal** that comes back, 2 damage | Hovers while jump is held |
+| Guitarist: black hat, painted face, silver shawl, tulle and a horn | Throws a **guitar** in an arc, 3 damage | The hardest hit |
+| Drummer: silver flying cap, moustache, grey overalls | Throws a **drum** that bounces on, 2 damage | The highest jump |
+| Singer: red hoodie under a suit of straw | **Screams**, short range, hits everything in front, 1 damage | The fastest runner, bursts acid |
+| Keyboardist: white cap, glasses, big ruff | Throws a **keyboard** that comes back, 2 damage | Hovers on the ruff while jump is held |
+| Bassist: black fur cap, dark glasses, beard, silver lightning | Sends **lightning** from the bass, straight through everything in its way, 2 damage | Takes the most hits: 6 hearts |
 
 Speeds and jumps are in `LIST` in `scripts/stage/band_member.gd`, the thrown things in
 `scripts/stage/thrown.gd`.
 
 ## Switching and following
 
-- The change button goes to the next one. Tapping a portrait, or 1 to 4, picks that one.
+- The change button goes to the next one. Tapping a portrait, or 1 to 5, picks that one.
 - The followers run along the leader's own path a moment later, so they make every jump the
   leader made. They never stop in the air. (`scripts/stage/band.gd`)
 - Followers cannot be hurt.
-- Each member has 4 hearts. Whoever runs out sits down, and the next one takes over.
+- Each member has 4 hearts, the bassist 6. Whoever runs out sits down, and the next one takes over.
 - Falling into the water costs one heart.
-- When all four are out, "TRY AGAIN" continues from the last jukebox.
+- When all five are out, "TRY AGAIN" continues from the last jukebox.
 
 **Jukeboxes** are checkpoints and wake everybody up with full hearts.
 

@@ -17,6 +17,7 @@ const ACTIONS := {
 	"pick_2": [0.5, [KEY_2], [], []],
 	"pick_3": [0.5, [KEY_3], [], []],
 	"pick_4": [0.5, [KEY_4], [], []],
+	"pick_5": [0.5, [KEY_5], [], []],
 	"pause": [0.5, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], []],
 }
 

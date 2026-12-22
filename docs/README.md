@@ -8,7 +8,7 @@ large ant.
 
 | Page | What it covers |
 | --- | --- |
-| [level-1-band.md](level-1-band.md) | The four band members, switching, attacks, monsters, the concert |
+| [level-1-band.md](level-1-band.md) | The five band members, switching, attacks, monsters, the concert |
 | [level-2-space.md](level-2-space.md) | The spaceship, its lasers, the monsters and the space ant |
 | [controls.md](controls.md) | Touch, keyboard and gamepad |
 | [graphics.md](graphics.md) | Palette, screen, layers, animation and how pictures are made |

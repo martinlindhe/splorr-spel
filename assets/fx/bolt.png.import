@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnjw7tk755t0k"
-path="res://.godot/imported/robot.png-d49645399fd77c8c7499c7ca3b6e24bf.ctex"
+uid="uid://d0bqxffwq45h4"
+path="res://.godot/imported/bolt.png-b42ffef6c0adb987a31950af3da10cbe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/band/robot.png"
-dest_files=["res://.godot/imported/robot.png-d49645399fd77c8c7499c7ca3b6e24bf.ctex"]
+source_file="res://assets/fx/bolt.png"
+dest_files=["res://.godot/imported/bolt.png-b42ffef6c0adb987a31950af3da10cbe.ctex"]
 
 [params]
 

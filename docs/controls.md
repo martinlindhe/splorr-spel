@@ -22,7 +22,7 @@ first touch. They keep clear of camera notches and rounded corners.
 | Attack | J, X or Ctrl | X |
 | Mega beam (level 2) | K, C or Space | B |
 | Change member (level 1) | Tab, E or L | Y or right shoulder |
-| Pick member (level 1) | 1, 2, 3, 4 | |
+| Pick member (level 1) | 1, 2, 3, 4, 5 | |
 | Pause | Esc or P | Start |
 
 Let go of jump early for a lower jump. Pull down to drop through a walkway.

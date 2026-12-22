@@ -21,7 +21,7 @@ static func read() -> Controls:
 	c.jump = Input.is_action_just_pressed("jump")
 	c.jump_held = Input.is_action_pressed("jump")
 	c.swap = Input.is_action_just_pressed("swap")
-	for i in 4:
+	for i in BandMember.LIST.size():
 		if Input.is_action_just_pressed("pick_%d" % (i + 1)):
 			c.pick = i
 	return c

@@ -56,7 +56,7 @@ func _input(event: InputEvent) -> void:
 		pause_pressed.emit()
 		get_viewport().set_input_as_handled()
 	elif _level is StageLevel:
-		for i in 4:
+		for i in BandMember.LIST.size():
 			if _portrait(i).grow(3.0).has_point(at):
 				picked = i
 
@@ -152,15 +152,16 @@ func _draw_boss(boss: SpaceAnt) -> void:
 
 
 func _draw_stage(l: StageLevel) -> void:
-	for i in 4:
+	for i in l.band.members.size():
 		var m := l.band.members[i]
 		var r := _portrait(i)
 		var leads := l.band.order[0] == i
 		_panel(r, Palette.YELLOW if leads else Palette.SLATE)
 		# The face, cut out of the first idle frame.
-		draw_texture_rect_region(m.texture, Rect2(r.position + Vector2(1, 1), Vector2(32, 32)), Rect2(32, 18 if i in [1, 3] else 24, 32, 32), Color.WHITE if m.awake() else Palette.DUSK)
-		for h in BandMember.MAX_HEARTS:
-			draw_rect(Rect2(r.position + Vector2(1 + h * 8, 37), Vector2(7, 4)), Palette.RED if h < m.hearts else Palette.DUSK)
+		draw_texture_rect_region(m.texture, Rect2(r.position + Vector2(1, 1), Vector2(32, 32)), Rect2(32, m.info.face, 32, 32), Color.WHITE if m.awake() else Palette.DUSK)
+		var step := floorf(33.0 / m.info.hearts)
+		for h in m.info.hearts:
+			draw_rect(Rect2(r.position + Vector2(1 + h * step, 37), Vector2(step - 1.0, 4)), Palette.RED if h < m.hearts else Palette.DUSK)
 	if l.phase == StageLevel.Phase.ARENA:
 		var text := "MONSTERS! WAVE %d OF %d" % [StageMap.WAVES.size() - l.waves_left, StageMap.WAVES.size()]
 		_text(Vector2((size.x - _wide(text)) / 2.0, 21), text, Palette.ORANGE)

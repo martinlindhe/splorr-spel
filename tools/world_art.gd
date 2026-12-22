@@ -230,7 +230,7 @@ func boom() -> Canvas:
 	return c
 
 
-## The lizard's scream: arcs of sound, 5 frames of 48x80, right on row 0, left on row 1.
+## The singer's scream: arcs of sound, 5 frames of 48x80, right on row 0, left on row 1.
 func scream() -> Canvas:
 	var c := Canvas.new(48 * 5, 160)
 	var tones := [P.WHITE, P.CREAM, P.GOLD, P.ORANGE, P.EMBER]
@@ -244,6 +244,26 @@ func scream() -> Canvas:
 					var at := Vector2(cos(a) * reach, sin(a) * reach * 1.15)
 					var x := roundi(at.x + 1.0)
 					c.rect(f * 48 + (x if r == 0 else 46 - x), r * 80 + 40 + roundi(at.y), 2, 1, tone)
+	return c
+
+
+## The bassist's lightning, 4 crackling frames of 56x28, right on row 0, left on row 1.
+func bolt() -> Canvas:
+	var c := Canvas.new(56 * 4, 56)
+	_rng.seed = 12
+	for f in 4:
+		var points: Array[Vector2i] = [Vector2i(3, 14)]
+		for k in 5:
+			points.append(Vector2i(12 + k * 9, 14 + (-1 if (k + f) % 2 else 1) * _rng.randi_range(4, 9)))
+		points.append(Vector2i(53, 14))
+		for pass_ in [[3, P.COBALT], [2, P.SKY], [1, P.WHITE]]:
+			for k in points.size() - 1:
+				for i in 24:
+					var at := Vector2(points[k]).lerp(points[k + 1], i / 23.0).round()
+					var wide: int = pass_[0]
+					for r in 2:
+						var x := at.x if r == 0 else 55.0 - at.x
+						c.rect(f * 56 + clampi(int(x) - wide / 2, 0, 56 - wide), r * 28 + clampi(int(at.y) - wide / 2 - (1 if wide == 3 else 0), 0, 28 - wide), wide, wide + (2 if wide == 3 else 0), pass_[1])
 	return c
 
 

@@ -25,7 +25,7 @@ func _init() -> void:
 	var art := WorldArt.new()
 	for name in ["space_sky", "nebula", "space_far", "space_near", "space_front"]:
 		_save(art.call(name), "space/%s.png" % name)
-	for name in ["laser", "mega", "eye_shot", "boom", "scream", "pickups", "dizzy"]:
+	for name in ["laser", "mega", "eye_shot", "boom", "scream", "bolt", "pickups", "dizzy"]:
 		_save(art.call(name), "fx/%s.png" % name)
 	for name in ["tiles", "lamp", "signs", "shine", "fence", "vending", "concert", "jukebox"]:
 		_save(art.call(name), "stage/%s.png" % name)
@@ -74,7 +74,7 @@ func _figures() -> void:
 		jobs["band/%s.png" % id] = func(): return BandArt.new().sheet(roster[id])
 	jobs["fx/guitar.png"] = func(): return BandArt.new().guitar_sheet()
 	jobs["fx/drum.png"] = func(): return BandArt.new().drum_sheet()
-	jobs["fx/cymbal.png"] = func(): return BandArt.new().cymbal_sheet()
+	jobs["fx/keyboard.png"] = func(): return BandArt.new().keyboard_sheet()
 	jobs["fx/acid.png"] = func(): return FoeArt.new().acid()
 	jobs["space/ship.png"] = func(): return FoeArt.new().ship()
 	jobs["space/ship_parked.png"] = func(): return FoeArt.new().ship(true)
@@ -93,10 +93,11 @@ func _figures() -> void:
 
 ## The characters side by side at game size, for docs/graphics.md.
 func _lineups(paths: Array) -> void:
-	var band := Canvas.new(4 * 96, 100)
+	var count := BandArt.roster().size()
+	var band := Canvas.new(count * 80, 100)
 	band.rect(0, 0, band.w, band.h, P.SHADE)
-	for i in 4:
-		band.blit(_done[i].get_region(Rect2i(0, 0, 96, 96)), i * 96, 2)
+	for i in count:
+		band.blit(_done[i].get_region(Rect2i(0, 0, 80, 96)), i * 80, 2)
 	band.img.save_png("res://docs/images/band.png")
 	var foes := Canvas.new(430, 90)
 	foes.rect(0, 0, foes.w, foes.h, P.SHADE)

@@ -1,19 +1,21 @@
 class_name BandMember
 extends Sprite2D
-## One of the four in the band: looks, skills, health and animation. Moving is done by
+## One of the five in the band: looks, skills, health and animation. Moving is done by
 ## Band, for the one in front as well as for those who follow.
 
+## "face" is the row in the first frame where the portrait starts.
 const LIST := [
-	{"id": "hacker", "name": "HACKER", "throws": "guitar", "speed": 158.0, "jump": 432.0, "rest": 0.12},
-	{"id": "ant", "name": "ANT", "throws": "drum", "speed": 150.0, "jump": 486.0, "rest": 0.16},
-	{"id": "lizard", "name": "LIZARD", "throws": "scream", "speed": 192.0, "jump": 432.0, "rest": 0.22},
-	{"id": "robot", "name": "ROBOT", "throws": "cymbal", "speed": 146.0, "jump": 420.0, "rest": 0.05},
+	{"id": "guitarist", "name": "GUITARIST", "throws": "guitar", "speed": 158.0, "jump": 432.0, "rest": 0.12, "hearts": 4, "face": 22},
+	{"id": "drummer", "name": "DRUMMER", "throws": "drum", "speed": 150.0, "jump": 486.0, "rest": 0.16, "hearts": 4, "face": 24},
+	{"id": "singer", "name": "SINGER", "throws": "scream", "speed": 192.0, "jump": 432.0, "rest": 0.22, "hearts": 4, "face": 22},
+	{"id": "keyboardist", "name": "KEYBOARDIST", "throws": "keyboard", "speed": 146.0, "jump": 420.0, "rest": 0.05, "hearts": 4, "face": 24},
+	{"id": "bassist", "name": "BASSIST", "throws": "bolt", "speed": 142.0, "jump": 426.0, "rest": 0.24, "hearts": 6, "face": 23},
 ]
 const SHEETS := {
-	"hacker": preload("res://assets/band/hacker.png"), "ant": preload("res://assets/band/ant.png"),
-	"lizard": preload("res://assets/band/lizard.png"), "robot": preload("res://assets/band/robot.png"),
+	"guitarist": preload("res://assets/band/guitarist.png"), "drummer": preload("res://assets/band/drummer.png"),
+	"singer": preload("res://assets/band/singer.png"), "keyboardist": preload("res://assets/band/keyboardist.png"),
+	"bassist": preload("res://assets/band/bassist.png"),
 }
-const MAX_HEARTS := 4
 ## Frames in one direction. See tools/band_art.gd.
 const FRAMES := 71
 const IDLE_TIMES: Array[float] = [0.9, 0.25, 0.9, 0.14]
@@ -24,7 +26,7 @@ const RELEASE := 0.14
 const PLAY_SECONDS := 0.197
 
 var info: Dictionary
-var hearts := MAX_HEARTS
+var hearts := 0
 var facing := 1
 ## Feet, before rounding to whole pixels.
 var at := Vector2.ZERO
@@ -44,6 +46,7 @@ var _rising := false
 
 func _init(number: int) -> void:
 	info = LIST[number]
+	hearts = info.hearts
 	texture = SHEETS[info.id]
 	hframes = 16
 	vframes = 9

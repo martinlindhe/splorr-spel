@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fj7d0khxj3vw"
-path="res://.godot/imported/ant.png-d45c33ddef91c44235337cd197f950fa.ctex"
+uid="uid://pdl3ubn4gds1"
+path="res://.godot/imported/guitarist.png-6e76f47ae633867734e77caab2d4fc9e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/band/ant.png"
-dest_files=["res://.godot/imported/ant.png-d45c33ddef91c44235337cd197f950fa.ctex"]
+source_file="res://assets/band/guitarist.png"
+dest_files=["res://.godot/imported/guitarist.png-6e76f47ae633867734e77caab2d4fc9e.ctex"]
 
 [params]
 

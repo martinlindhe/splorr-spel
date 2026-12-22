@@ -1,6 +1,6 @@
 class_name Band
 extends Node2D
-## The four of them. The player steers the one in front; the others run along the same
+## The five of them. The player steers the one in front; the others run along the same
 ## path a moment later, so they make every jump the leader made.
 
 signal threw(member: BandMember, from: Vector2)
@@ -20,7 +20,7 @@ const HOVER_FALL := 34.0
 
 var members: Array[BandMember] = []
 ## Who walks where: the first one leads.
-var order: Array[int] = [0, 1, 2, 3]
+var order: Array[int] = [0, 1, 2, 3, 4]
 var body: Body
 var safe := 0.0
 ## The level turns this off for the concert.
@@ -28,7 +28,7 @@ var steered := true
 
 var _path: Array[Dictionary] = []
 ## Path time each member has reached.
-var _reached: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _reached: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _facing := 1
 var _coyote := 0.0
 var _buffer := 0.0
@@ -40,7 +40,7 @@ var _last_floor := Vector2.ZERO
 
 func setup(map: StageMap, feet: Vector2) -> void:
 	body = Body.new(map, feet, 9.0, 54.0)
-	for i in 4:
+	for i in BandMember.LIST.size():
 		var m := BandMember.new(i)
 		members.append(m)
 		add_child(m)
@@ -63,7 +63,7 @@ func gather(feet: Vector2) -> void:
 	_path.clear()
 	# As if they had just walked here, as far back as the floor is level.
 	var steps := 0
-	while steps < 24:
+	while steps < 34:
 		var back := feet - Vector2((steps + 1) * 4 * _facing, 0)
 		if body.map.floor_between(back.x, 9.0, back.y, back.y + 0.5, false) == INF or body.map.blocked(back, 9.0, 54.0):
 			break
@@ -71,7 +71,7 @@ func gather(feet: Vector2) -> void:
 	for k in steps + 1:
 		_path.append({"t": k * 0.0262, "at": feet - Vector2((steps - k) * 4 * _facing, 0), "floor": true, "up": false, "facing": _facing})
 	var line := 0
-	for i in 4:
+	for i in members.size():
 		var number := order[i]
 		if not members[number].awake():
 			continue
@@ -85,8 +85,8 @@ func gather(feet: Vector2) -> void:
 
 func wake_all() -> void:
 	for m in members:
-		m.hearts = BandMember.MAX_HEARTS
-	for i in 4:
+		m.hearts = m.info.hearts
+	for i in members.size():
 		if members[i].at.distance_to(body.at) > 200.0:
 			members[i].at = body.at
 	_catch_up()
@@ -94,7 +94,7 @@ func wake_all() -> void:
 
 ## Those who slept join at the end of the path.
 func _catch_up() -> void:
-	for i in 4:
+	for i in members.size():
 		_reached[i] = maxf(_reached[i], _path[0].t)
 
 
@@ -153,8 +153,8 @@ func _steer(delta: float, input: Controls, m: BandMember) -> void:
 		# Let go early for a lower jump.
 		gravity *= 2.2
 	body.move(delta, gravity, _dropping > 0.0)
-	if m.info.id == "robot" and input.jump_held and body.vel.y > HOVER_FALL and _hover > 0.0:
-		# The robot hovers for a while.
+	if m.info.id == "keyboardist" and input.jump_held and body.vel.y > HOVER_FALL and _hover > 0.0:
+		# The big ruff works like a parachute for a while.
 		_hover -= delta
 		body.vel.y = HOVER_FALL
 	if body.on_floor:
@@ -166,7 +166,7 @@ func _steer(delta: float, input: Controls, m: BandMember) -> void:
 
 
 func hovering() -> bool:
-	return leader().info.id == "robot" and not body.on_floor and is_equal_approx(body.vel.y, HOVER_FALL)
+	return leader().info.id == "keyboardist" and not body.on_floor and is_equal_approx(body.vel.y, HOVER_FALL)
 
 
 func _over_walkway() -> bool:
@@ -209,7 +209,7 @@ func hurt(from: int) -> void:
 		return
 	Sound.play("faint", 0.0)
 	fainted.emit(m)
-	for i in range(1, 4):
+	for i in range(1, order.size()):
 		if members[order[i]].awake():
 			_change(i)
 			return
@@ -217,7 +217,7 @@ func hurt(from: int) -> void:
 
 
 func heal() -> void:
-	leader().hearts = mini(BandMember.MAX_HEARTS, leader().hearts + 1)
+	leader().hearts = mini(leader().info.hearts, leader().hearts + 1)
 
 
 # --- Changing places --------------------------------------------------------
@@ -229,7 +229,7 @@ func pick(number: int) -> void:
 
 
 func _next() -> void:
-	for i in range(1, 4):
+	for i in range(1, order.size()):
 		if members[order[i]].awake() and steered:
 			_change(i)
 			return
@@ -267,8 +267,8 @@ func _change(place: int) -> void:
 
 ## The leader is drawn in front of the others.
 func _stack() -> void:
-	for i in range(3, -1, -1):
-		move_child(members[order[i]], 3 - i)
+	for i in range(order.size()):
+		move_child(members[order[i]], order.size() - 1 - i)
 
 
 # --- The ones behind --------------------------------------------------------
@@ -279,7 +279,7 @@ func _remember(delta: float, before: Vector2) -> void:
 		return
 	_path.append({"t": _path[-1].t + delta, "at": body.at, "floor": body.on_floor, "up": body.vel.y < 0.0, "facing": _facing})
 	var oldest: float = _path[-1].t - 3.0
-	for i in range(1, 4):
+	for i in range(1, order.size()):
 		if members[order[i]].awake():
 			oldest = minf(oldest, _reached[order[i]])
 	while _path.size() > 2 and _path[1].t < oldest:
@@ -288,7 +288,7 @@ func _remember(delta: float, before: Vector2) -> void:
 
 func _follow(delta: float) -> void:
 	var line := 0
-	for i in range(1, 4):
+	for i in range(1, order.size()):
 		var number := order[i]
 		var m := members[number]
 		var before := m.at.x
@@ -350,7 +350,7 @@ func _sample(t: float) -> Dictionary:
 ## Walks everybody to their own spot on the stage. Returns true once they all play.
 func take_places(delta: float, spots: Array[float]) -> bool:
 	var ready_ := true
-	for i in 4:
+	for i in members.size():
 		var m := members[i]
 		m.visible = true
 		Level.flash(m, false)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddpjxc4m0eoii"
-path="res://.godot/imported/hacker.png-4d768af8f3a99d78d5949904cedcd29d.ctex"
+uid="uid://bjcaxbce0fryv"
+path="res://.godot/imported/keyboard.png-1f0caa9f3875529761bc1ba290f5700c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/band/hacker.png"
-dest_files=["res://.godot/imported/hacker.png-4d768af8f3a99d78d5949904cedcd29d.ctex"]
+source_file="res://assets/fx/keyboard.png"
+dest_files=["res://.godot/imported/keyboard.png-1f0caa9f3875529761bc1ba290f5700c.ctex"]
 
 [params]
 

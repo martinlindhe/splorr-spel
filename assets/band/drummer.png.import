@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://daobeo3jly6h0"
-path="res://.godot/imported/lizard.png-caeb2018c3944b1365af79836abecc5b.ctex"
+uid="uid://ggr3udfqwcx2"
+path="res://.godot/imported/drummer.png-0f6e15e29547ba1c1d60564e07550b0c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/band/lizard.png"
-dest_files=["res://.godot/imported/lizard.png-caeb2018c3944b1365af79836abecc5b.ctex"]
+source_file="res://assets/band/drummer.png"
+dest_files=["res://.godot/imported/drummer.png-0f6e15e29547ba1c1d60564e07550b0c.ctex"]
 
 [params]
 

@@ -113,9 +113,9 @@ func _stage() -> void:
 	var l := main.level as StageLevel
 	_play(0.8, _still)
 	await _shot("stage")
-	# Each of the four in the middle of an attack.
-	for i in 4:
-		_at(l, [560.0, 1000.0, 2350.0, 4480.0][i])
+	# Each of the five in the middle of an attack.
+	for i in 5:
+		_at(l, [560.0, 1060.0, 2350.0, 4480.0, 3990.0][i])
 		l.band.pick(i)
 		_play(0.7, _still)
 		var hit := func(_l: Level) -> Controls:
@@ -126,15 +126,17 @@ func _stage() -> void:
 		await _shot("stage_%s" % BandMember.LIST[i].id)
 	_play(1.0, _still)
 	await _shot("stage_gray", true)
-	# All four running and jumping in a line.
-	_at(l, 3300.0)
+	# All five running and jumping in a line.
+	l.band.pick(0)
+	_at(l, 2280.0)
 	for m in l.monsters:
 		m.hp = 0
 		m.queue_free()
+	l.monsters.clear()
 	_play(1.25, func(_l: Level) -> Controls:
 		var c := Controls.new()
 		c.move.x = 1.0
-		c.jump = l.band.body.at.x > 3430.0 and l.band.body.on_floor
+		c.jump = l.band.body.at.x > 2390.0 and l.band.body.on_floor
 		c.jump_held = true
 		return c)
 	await _shot("stage_follow")

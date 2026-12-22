@@ -9,7 +9,7 @@ the commands below, `godot` is the Godot program.
 godot --headless --fixed-fps 60 --path . res://tests/run_tests.tscn
 ```
 
-Add `-- rules`, `-- game`, `-- space` or `-- stage0` to `-- stage3` to run one part. The
+Add `-- rules`, `-- game`, `-- space` or `-- stage0` to `-- stage4` to run one part. The
 parts do not depend on each other and can run side by side.
 
 | Part | Checks |
@@ -17,7 +17,7 @@ parts do not depend on each other and can run side by side.
 | `rules` | Screen sizes, same speed at 60 and 120 Hz, the boss, head hits, switching, following, falling, trying again |
 | `game` | The real game played with touches: title, both levels, stick, buttons, pause, losing, the end |
 | `space` | A robot plays level 2 from start to end |
-| `stage0`–`stage3` | A robot plays level 1, starting with each member |
+| `stage0`–`stage4` | A robot plays level 1, starting with each member |
 
 The robots get their hearts topped up. They show that the levels can be finished, not that
 they are as hard as they should be.

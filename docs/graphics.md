@@ -12,7 +12,8 @@ and dying sparks.
 ![The band](images/band.png)
 ![Monsters](images/monsters.png)
 
-Only the hacker wears the glowing sea green coat.
+The five are drawn after the stage costumes of a real band. Each has a silhouette of its own:
+wide hat and tulle, ear flaps, straw, ruff, fur cap.
 
 ## Screen
 

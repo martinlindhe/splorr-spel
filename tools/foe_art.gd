@@ -88,20 +88,30 @@ func ship(parked := false) -> Image:
 
 func _heads(f: int) -> void:
 	var hop := f % 2
-	# Robot, lizard, ant and hacker, from the back seat to the front.
-	_box(_part([P.WOOD, P.WOOD, P.SAND, P.GOLD], false), -19, -19 + hop, 8, 8)
-	_box(_solid(P.MOSS), -16, -17 + hop, 5, 4)
-	_box(_solid(P.ACID), -15, -16 + hop, 1, 1)
-	_box(_solid(P.ACID), -13, -16 + hop, 1, 1)
-	_ellipse(_part([P.RUST, P.RED, P.EMBER, P.AMBER], false), -8, -16 - hop, 5.5, 6)
-	_ellipse(_part([P.UMBER, P.WOOD, P.TAN, P.SAND], false), -6, -15 - hop, 4, 3.5)
-	_box(_solid(P.INK), -5, -17 - hop, 1, 2)
-	_ellipse(_part([P.UMBER, P.RUST, P.BRICK, P.EMBER], false), 1, -15 + hop, 4.4, 4)
-	_capsule(_solid(P.EMBER), Vector2(1, -18 + hop), Vector2(3, -23 + hop), 0.6, 0.6)
-	_ellipse(_solid(P.LIME), 2.5, -16 + hop, 1.6, 1.8)
-	_ellipse(_part([P.PETROL, P.TEAL, P.MINT, P.ACID], false), 8, -13 - hop, 5, 5.5)
-	_box(_solid(P.PINK), 8, -14 - hop, 5, 2)
-
+	var skin := [P.BROWN, P.TAN, P.SAND, P.GOLD]
+	# Bassist, keyboardist, singer, drummer and guitarist, from the back seat to the front.
+	_ellipse(_part(skin, false), -18, -14 + hop, 3.4, 4)
+	_box(_solid(P.ASH), -20, -13 + hop, 6, 4)
+	_box(_solid(P.BLACK), -18, -16 + hop, 4, 2)
+	_box(_solid(P.DUSK), -21, -19 + hop, 7, 3)
+	_ellipse(_part(skin, false), -11, -15 - hop, 3.4, 4)
+	_box(_solid(P.ICE), -10, -16 - hop, 3, 2)
+	_box(_solid(P.PEARL), -14, -21 - hop, 7, 4)
+	_box(_solid(P.WHITE), -14, -12 - hop, 7, 2)
+	_ellipse(_part([P.BROWN, P.WOOD, P.TAN, P.SAND], false), -4.5, -16 + hop, 5, 6)
+	_ellipse(_part([P.RUST, P.BRICK, P.RED, P.RED], false), -3.5, -16 + hop, 4.2, 5.0)
+	_box(_solid(P.SAND), -3, -16 + hop, 3, 3)
+	_box(_solid(P.INK), -2, -16 + hop, 1, 1)
+	_ellipse(_part(skin, false), 1, -14 - hop, 3.4, 4)
+	_box(_solid(P.INK), 2, -15 - hop, 1, 1)
+	_box(_solid(P.UMBER), 1, -13 - hop, 3, 1)
+	_box(_solid(P.ASH), -3, -20 - hop, 7, 4)
+	_box(_solid(P.STEEL), -3, -16 - hop, 2, 5)
+	_ellipse(_part([P.STEEL, P.MIST, P.PEARL, P.WHITE], false), 7, -14 + hop, 3.4, 4.4)
+	_box(_solid(P.INK), 8, -15 + hop, 1, 1)
+	_box(_solid(P.INK), 7, -13 + hop, 3, 1)
+	_box(_solid(P.INK), 3, -18 + hop, 9, 1)
+	_box(_solid(P.SLATE), 4, -21 + hop, 6, 3)
 
 # --- Space monsters ---------------------------------------------------------
 
