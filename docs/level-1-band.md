@@ -1,4 +1,4 @@
-# Level 2: the band
+# Level 1: the band
 
 A side-scrolling platformer. The player steers one of four band members and the other three
 follow.
@@ -44,7 +44,9 @@ Every seventh beaten monster leaves a heart.
 ## The end
 
 A neon gate closes the street until three waves of monsters are beaten. After that the
-band walks up on its stage and plays, and even the monsters dance.
+band walks up on its stage and plays, and even the monsters dance. The
+rocket waits on top of the loudspeakers: after six seconds of music the game goes on to
+[level 2](level-2-space.md).
 
 ![The concert](images/concert.png)
 

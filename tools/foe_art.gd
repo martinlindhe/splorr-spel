@@ -42,21 +42,24 @@ func _eye(at: Vector2, r: float, look: Vector2, iris: Color, blink := false) -> 
 # --- The ship ---------------------------------------------------------------
 
 ## 4 flame frames across; rows: level, climbing, diving, blinking, hurt. 88x64 cells.
-func ship() -> Image:
-	return _grid(4, 5, Vector2i(88, 64), Vector2i(42, 38), P.WHITE, _always_right, func(f: int, r: int):
+## Parked: one column, with the engine off and nobody inside.
+func ship(parked := false) -> Image:
+	return _grid(1 if parked else 4, 5, Vector2i(88, 64), Vector2i(42, 38), P.WHITE, _always_right, func(f: int, r: int):
 		var nose: float = [0.0, -4.0, 4.0, 0.0, 1.0][r]
 		var long: float = [9.0, 13.0, 7.0, 11.0][f]
 		var tail := Vector2(-27, 1 - nose * 0.5)
-		_capsule(_solid(P.EMBER), tail, tail + Vector2(-long, 0), 6.0, 1.5)
-		_capsule(_solid(P.AMBER), tail, tail + Vector2(-long * 0.7, 0), 4.2, 1.0)
-		_capsule(_solid(P.CREAM), tail, tail + Vector2(-long * 0.4, 0), 2.6, 0.8)
+		if not parked:
+			_capsule(_solid(P.EMBER), tail, tail + Vector2(-long, 0), 6.0, 1.5)
+			_capsule(_solid(P.AMBER), tail, tail + Vector2(-long * 0.7, 0), 4.2, 1.0)
+			_capsule(_solid(P.CREAM), tail, tail + Vector2(-long * 0.4, 0), 2.6, 0.8)
 		_box(_part([P.INK, P.DUSK, P.STEEL, P.PEARL], false), -31, tail.y - 6, 7, 13)
 		var red := [P.RUST, P.BRICK, P.RED, P.EMBER]
 		# Far fin, body, then the near fin on top.
 		_poly(_part(_darker(red), false), PackedVector2Array([Vector2(-22, -6), Vector2(-34, -24), Vector2(-20, -22), Vector2(-6, -9)]))
 		# The band sits squeezed together under a glass dome.
 		_ellipse(_part([P.NIGHT, P.DEEP, P.COBALT, P.AZURE], true), -5, -12, 19, 15)
-		_heads(f)
+		if not parked:
+			_heads(f)
 		_box(_solid(P.ICE), -17, -20, 2, 5)
 		_box(_solid(P.WHITE), -15, -23, 4, 2)
 		var hull := _part([P.SLATE, P.ASH, P.PEARL, P.WHITE], true)

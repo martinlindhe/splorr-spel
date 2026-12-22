@@ -27,7 +27,7 @@ func _init() -> void:
 		_save(art.call(name), "space/%s.png" % name)
 	for name in ["laser", "mega", "eye_shot", "boom", "scream", "pickups", "dizzy"]:
 		_save(art.call(name), "fx/%s.png" % name)
-	for name in ["tiles", "lamp", "signs", "shine", "fence", "vending", "crater", "concert", "jukebox"]:
+	for name in ["tiles", "lamp", "signs", "shine", "fence", "vending", "concert", "jukebox"]:
 		_save(art.call(name), "stage/%s.png" % name)
 	for name in ["buttons", "stick", "icons", "burst"]:
 		_save(art.call(name), "ui/%s.png" % name)
@@ -77,6 +77,7 @@ func _figures() -> void:
 	jobs["fx/cymbal.png"] = func(): return BandArt.new().cymbal_sheet()
 	jobs["fx/acid.png"] = func(): return FoeArt.new().acid()
 	jobs["space/ship.png"] = func(): return FoeArt.new().ship()
+	jobs["space/ship_parked.png"] = func(): return FoeArt.new().ship(true)
 	jobs["foes/rock_big.png"] = func(): return FoeArt.new().asteroid(52, 4)
 	jobs["foes/rock_small.png"] = func(): return FoeArt.new().asteroid(28, 9)
 	for name in ["jelly", "bat_eye", "flyling", "slime", "floater", "crab", "worm", "ant_wings", "ant_body", "ant_head"]:

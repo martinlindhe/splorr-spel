@@ -1,9 +1,9 @@
-# Level 1: space
+# Level 2: space
 
-A side scroller. The rocket flies to the right by itself; the player steers it around the
+A side scroller. After the concert the band takes off in its rocket. It flies to the right by itself; the player steers it around the
 screen and shoots.
 
-![Level 1](images/space_later.png)
+![Level 2](images/space_later.png)
 
 ## The ship
 
@@ -45,4 +45,4 @@ It arrives after 66 seconds (`BOSS_TIME`), hovers on the right and spits fans of
 The third wing shot off leaves a heart, the fifth a battery. Numbers are at
 the top of `scripts/space/space_ant.gd`; where the wings sit is in `ant_shape.gd`.
 
-If the ship is lost, "TRY AGAIN" starts the level over.
+If the ship is lost, "TRY AGAIN" starts the level over. The points from level 1 are kept.

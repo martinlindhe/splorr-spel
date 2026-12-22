@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://q7db1g3ervd1"
-path="res://.godot/imported/crater.png-31dc73f5278a6bb80a90a12a75cbe4f9.ctex"
+uid="uid://brg6iikqep3dx"
+path="res://.godot/imported/ship_parked.png-ef7ece493a61bd1a62b8101d21aebb22.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/stage/crater.png"
-dest_files=["res://.godot/imported/crater.png-31dc73f5278a6bb80a90a12a75cbe4f9.ctex"]
+source_file="res://assets/space/ship_parked.png"
+dest_files=["res://.godot/imported/ship_parked.png-ef7ece493a61bd1a62b8101d21aebb22.ctex"]
 
 [params]
 

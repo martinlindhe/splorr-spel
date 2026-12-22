@@ -7,8 +7,9 @@ const FADE_STEPS := 6
 const FADE_SECONDS := 0.07
 
 var level: Level
-## 1 or 2 while a level is loaded, 0 on the title screen.
+## 1 for the band, 2 for space, 0 on the title screen.
 var number := 0
+## Points from the levels before this one.
 var total := 0
 
 var _shader := ShaderMaterial.new()
@@ -49,11 +50,11 @@ func show_title() -> void:
 func start(which: int, keep_score := false) -> void:
 	if not keep_score:
 		total = 0
-	_load(SpaceLevel.new() if which == 1 else StageLevel.new(), which)
+	_load(StageLevel.new() if which == 1 else SpaceLevel.new(), which)
 	level.score = total
-	Sound.music("space" if which == 1 else "stage")
+	Sound.music("stage" if which == 1 else "space")
 	menu.close()
-	hud.announce("LEVEL %d" % which, "SPACE. THE LOUD ONE." if which == 1 else "LATE FOR THE GIG")
+	hud.announce("LEVEL %d" % which, "LATE FOR THE GIG" if which == 1 else "SPACE. THE LOUD ONE.")
 
 
 func _load(next: Level, which: int) -> void:
@@ -91,6 +92,7 @@ func _on_finished() -> void:
 	if record:
 		Settings.best = total
 		Settings.write()
+	(level as SpaceLevel).show_off(-60.0)
 	menu.show_end(total, record)
 
 
@@ -117,7 +119,7 @@ func _on_chosen(what: String) -> void:
 					menu.close())
 			else:
 				var which := number
-				fade(func(): start(which))
+				fade(func(): start(which, true))
 		"title":
 			fade(show_title)
 		"sound":

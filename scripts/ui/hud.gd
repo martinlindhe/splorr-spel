@@ -128,7 +128,7 @@ func _draw_space(l: SpaceLevel) -> void:
 		draw_rect(Rect2(77 + i * 12, 23, 9, 3), [Palette.PINK, Palette.ICE, Palette.YELLOW][l.ship.laser - 1] if i < l.ship.laser else Palette.DUSK)
 	if l.boss:
 		_draw_boss(l.boss)
-	else:
+	elif not l.beaten:
 		# How far it is to the ant.
 		var from := size.x / 2.0 - 60.0
 		draw_rect(Rect2(from, 18, 120, 1), Palette.STEEL)

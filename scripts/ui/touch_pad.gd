@@ -12,8 +12,8 @@ const SLACK := 9.0
 const RADIUS := 30.0
 ## Per level: [picture, action, middle measured from the lower right corner].
 const SETS := {
-	1: [[0, "attack", Vector2(-48, -56)], [1, "special", Vector2(-114, -40)]],
-	2: [[2, "jump", Vector2(-44, -52)], [3, "attack", Vector2(-110, -38)], [4, "swap", Vector2(-56, -122)]],
+	1: [[2, "jump", Vector2(-44, -52)], [3, "attack", Vector2(-110, -38)], [4, "swap", Vector2(-56, -122)]],
+	2: [[0, "attack", Vector2(-48, -56)], [1, "special", Vector2(-114, -40)]],
 }
 ## The top of the screen belongs to the status bar.
 const TOP := 48.0

@@ -1,6 +1,6 @@
 class_name SpaceLevel
 extends Level
-## Level 1: fly to the right through space monsters, then beat the space ant.
+## Level 2: fly to the right through space monsters, then beat the space ant.
 
 enum Phase { START, FLY, BOSS, WON, LOST }
 enum Pickup { HEART, LASER, BATTERY }
@@ -46,6 +46,7 @@ var _queue: Array[Dictionary] = []
 var _layers: Array[Dictionary] = []
 var _field := Node2D.new()
 var _clock := 0.0
+var beaten := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -80,14 +81,15 @@ func _layer(art: Texture2D, speed: float) -> Sprite2D:
 
 ## How far to the boss, 0 to 1.
 func progress() -> float:
-	return clampf(_clock / BOSS_TIME, 0.0, 1.0)
+	return 1.0 if beaten else clampf(_clock / BOSS_TIME, 0.0, 1.0)
 
 
-## Behind the title: the ship just flies along.
-func show_off() -> void:
+## Behind the title and the end: the ship just flies along.
+func show_off(from := 150.0) -> void:
 	_queue.clear()
 	_clock = -INF
-	ship.at = Vector2(150, 236)
+	ship.at = Vector2(from, 236)
+	ship.vel = Vector2.ZERO
 
 
 func start_at_boss() -> void:
@@ -124,7 +126,7 @@ func _step(delta: float, input: Controls) -> void:
 func _fly(delta: float, input: Controls) -> void:
 	var wish := input.move
 	if _clock == -INF:
-		# Title screen.
+		ship.at.x = move_toward(ship.at.x, 150.0, delta * 130.0)
 		ship.at.y = 236.0 + sin(time * 1.3) * 12.0
 		return
 	match phase:
@@ -426,6 +428,7 @@ func _die_slowly(delta: float) -> void:
 
 
 func _on_beaten() -> void:
+	beaten = true
 	score += 5000
 	for i in 9:
 		effects.boom(boss.at + Vector2(_rng.randf_range(-100, 90), _rng.randf_range(-50, 50)), i * 0.05)

@@ -481,18 +481,6 @@ func vending() -> Canvas:
 	return c
 
 
-## The crashed ship's trench: earth thrown up in front of the nose. 96x24.
-func crater() -> Canvas:
-	var c := Canvas.new(96, 24)
-	_rng.seed = 6
-	for i in 44:
-		var t := _rng.randf()
-		var x := roundi(t * 84.0)
-		var high := roundi(sin(t * PI) * 13.0 * _rng.randf_range(0.4, 1.0))
-		c.box(x, 20 - high, _rng.randi_range(5, 11), high + 4, P.SHADE, P.SLATE, P.BLACK)
-	return c
-
-
 ## The concert stage: a dark frame with lamps, loudspeakers and a glyph sign. 416x232.
 func concert() -> Canvas:
 	var c := Canvas.new(416, 232)

@@ -1,6 +1,6 @@
 class_name SpaceAnt
 extends Node2D
-## The boss of the first level: a hovering space ant that spits acid. Its head cannot
+## The boss of the second level: a hovering space ant that spits acid. Its head cannot
 ## be hurt until all six wings are shot off.
 
 signal spat(from: Vector2, count: int, spread: float)

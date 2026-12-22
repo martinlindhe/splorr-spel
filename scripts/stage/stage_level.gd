@@ -1,6 +1,6 @@
 class_name StageLevel
 extends Level
-## Level 2: the band runs through the rainy city, throws its instruments at monsters
+## Level 1: the band runs through the rainy city, throws its instruments at monsters
 ## and tries to reach its own concert.
 
 enum Phase { PLAY, ARENA, OPEN, CONCERT, LOST }
@@ -10,6 +10,8 @@ const CAMERA_GRIP := 6.0
 ## Where hacker, ant, lizard and robot stand on the stage, from its middle.
 const SPOTS: Array[float] = [-88.0, 84.0, -30.0, 28.0]
 const CITY_WIDE := 5760
+## How long the band plays before it flies off into space.
+const SHOW_SECONDS := 6.0
 
 var phase := Phase.PLAY
 var map := StageMap.new()
@@ -29,6 +31,8 @@ var _kills := 0
 var _cam := 0.0
 var _look := 0.0
 var _playing := 0.0
+## The band's ride to the next level, parked on top of the loudspeakers.
+var _rocket := Sprite2D.new()
 var _rng := RandomNumberGenerator.new()
 
 var _sky := Sprite2D.new()
@@ -112,19 +116,14 @@ func _fog(art: Texture2D, follow: float, drift: float) -> void:
 	_fogs.append({"sprite": s, "follow": follow, "drift": drift})
 
 
-## Things that can change: the wreck, monsters, pickups and jukeboxes.
+## Things that can change: the rocket, monsters, pickups and jukeboxes.
 func _furnish() -> void:
-	var wreck := Sprite2D.new()
-	wreck.texture = preload("res://assets/space/ship.png")
-	wreck.hframes = 4
-	wreck.vframes = 5
-	wreck.frame_coords = Vector2i(2, 2)
-	wreck.position = Vector2(62, StageMap.FLOOR_Y - 21)
-	_things.add_child(wreck)
-	var dirt := Sprite2D.new()
-	dirt.texture = preload("res://assets/stage/crater.png")
-	dirt.position = Vector2(80, StageMap.FLOOR_Y - 9)
-	_things.add_child(dirt)
+	_rocket.texture = preload("res://assets/space/ship_parked.png")
+	_rocket.vframes = 5
+	_rocket.centered = false
+	_rocket.offset = Vector2(-42, -38)
+	_rocket.position = Vector2(StageMap.CONCERT * 32 + 376, StageMap.FLOOR_Y - 218)
+	_things.add_child(_rocket)
 	for x in StageMap.JUKEBOXES:
 		var s := Sprite2D.new()
 		s.texture = preload("res://assets/stage/jukebox.png")
@@ -172,6 +171,7 @@ func _step(delta: float, input: Controls) -> void:
 	_touch_monsters()
 	_check_jukeboxes()
 	_check_arena()
+	_rocket.frame_coords.y = 3 if fmod(time, 3.1) < 0.14 else 0
 	var out: Array[BandMember] = []
 	for m in band.members:
 		if absf(m.position.x - _cam - view.x / 2.0) < view.x:
@@ -393,7 +393,7 @@ func _concert(delta: float) -> void:
 		var hop := absf(sin(time * 4.0 + i * 1.3))
 		m.position = m.body.at + Vector2(0, -roundf(hop * 15.0))
 		m.frame_coords.x = (4 if hop > 0.4 else 1) if m.kind == "slime" else int(time / 0.1) % 6
-	if before < 2.2 and _playing >= 2.2:
+	if before < SHOW_SECONDS and _playing >= SHOW_SECONDS:
 		finished.emit()
 
 
