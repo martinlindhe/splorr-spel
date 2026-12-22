@@ -51,6 +51,7 @@ func _rules() -> void:
 	_head_hits()
 	_band_rules()
 	_fall_rules()
+	_arena_rules()
 	_glitter_rules()
 	_boarding_rules()
 
@@ -237,6 +238,47 @@ func _fall_rules() -> void:
 	l.queue_free()
 
 
+## The last fight must never leave the band locked out from its own stage.
+func _arena_rules() -> void:
+	var idle := Controls.new()
+	for number in 5:
+		var l := _add(StageLevel.new()) as StageLevel
+		var who: String = BandMember.LIST[number].name
+		l.band.pick(number)
+		l.band.gather(Vector2(165 * 32, 320))
+		l.tick(1.0 / 60.0, idle)
+		_check("%s: the fight is closed on both sides" % who, l.phase == StageLevel.Phase.ARENA and l.map.solid(Vector2i(StageMap.GATE, 9)) and l.map.solid(Vector2i(StageMap.BACK, 9)))
+		# Pressed against the gate with a slime on top.
+		var slime: Monster = l.monsters.filter(func(m): return m.hunts)[0]
+		l.band.gather(Vector2(StageMap.GATE * 32 - 10, 320))
+		var hit := Controls.new()
+		hit.move.x = 1.0
+		hit.attack = true
+		for i in 60:
+			slime.body.at = l.band.body.at
+			l.band.safe = 1.0
+			l.tick(1.0 / 60.0, hit)
+			if slime.hp < slime.info.hp:
+				break
+		_check("%s can hit a monster at the gate" % who, slime.hp < slime.info.hp)
+		for i in 600:
+			for m in l.monsters:
+				m.hp = 0
+				m.queue_free()
+			l.monsters.clear()
+			l.tick(1.0 / 60.0, idle)
+			if l.phase == StageLevel.Phase.OPEN:
+				break
+		_check("%s: both gates open after the last wave" % who, l.phase == StageLevel.Phase.OPEN and not l.map.solid(Vector2i(StageMap.GATE, 9)) and not l.map.solid(Vector2i(StageMap.BACK, 9)))
+		l._on_all_out()
+		l.retry()
+		_check("%s: an opened gate stays open after a new try" % who, l.phase == StageLevel.Phase.OPEN and not l.map.gate_shut)
+		l.band.gather(Vector2(StageMap.CONCERT * 32 + 120, 320))
+		for i in 5:
+			l.tick(1.0 / 60.0, idle)
+		_check("%s gets onto the stage" % who, l.phase == StageLevel.Phase.CONCERT)
+		l.queue_free()
+
 # --- Whole levels -----------------------------------------------------------
 
 func _space() -> void:
@@ -280,7 +322,7 @@ func _stage(first: int) -> void:
 			far = maxf(far, l.band.body.at.x)
 			stuck = 0.0
 	var who: String = BandMember.LIST[first].name
-	_check("%s can finish level 1" % who, done[0], ["column", l.band.body.at.x / 32.0, "phase", l.phase, "time", l.time, "monsters", l._fighting()])
+	_check("%s can finish level 1" % who, done[0], ["column", l.band.body.at.x / 32.0, "phase", l.phase, "time", l.time, "monsters", l.fighting()])
 	print("Level 1 with %s: done after %.0f s, %d hits taken, %d points" % [who, l.time, hits, l.score])
 	l.queue_free()
 

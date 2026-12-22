@@ -185,6 +185,9 @@ func _on_threw(member: BandMember, from: Vector2) -> void:
 	var t := Thrown.new(member.info.throws, from, band.facing(), band.body.vel.x * 0.5)
 	_thrown.append(t)
 	_things.add_child(t)
+	# Whatever is on top of the thrower is hit at once. Otherwise things would fly over it,
+	# or into the wall behind it.
+	_hit_monsters(t, t.box().merge(_hero_box()))
 	Sound.play(t.info.cast)
 	if t.kind in ["noise", "bolt"]:
 		shake(0.12)
@@ -201,13 +204,7 @@ func _move_thrown(delta: float) -> void:
 				Sound.play("tink")
 		if t.gone or t.spent:
 			continue
-		for m in monsters:
-			if t.met.has(m) or m.hp <= 0 or not t.box().intersects(m.box()):
-				continue
-			t.met[m] = true
-			_bonk(t, m)
-			if t.spent:
-				break
+		_hit_monsters(t, t.box())
 	for t in _thrown:
 		if t.gone:
 			t.queue_free()
@@ -215,9 +212,21 @@ func _move_thrown(delta: float) -> void:
 	monsters = monsters.filter(func(m): return m.hp > 0)
 
 
+func _hit_monsters(t: Thrown, box: Rect2) -> void:
+	for m in monsters:
+		if t.met.has(m) or m.hp <= 0 or not box.intersects(m.box()):
+			continue
+		t.met[m] = true
+		_bonk(t, m)
+		if t.spent:
+			break
+
+
 func _bonk(t: Thrown, m: Monster) -> void:
-	# Something that comes from above lands on the head.
-	var high := t.at.y if t.kind != "noise" else m.middle().y
+	# Something that comes from above lands on the head. At close quarters it can start out
+	# higher than the monster is tall, and that is no hit on the head.
+	var over := t.box().end.y < m.box().position.y
+	var high := t.at.y if t.kind != "noise" and not over else m.middle().y
 	var head := m.was_head(high)
 	var done := m.strike(t.info.damage, high, t.dir, t.kind == "noise")
 	if t.kind == "guitar":
@@ -340,8 +349,9 @@ func _check_jukeboxes() -> void:
 func _check_arena() -> void:
 	if phase == Phase.PLAY and band.body.at.x > StageMap.ARENA * 32:
 		phase = Phase.ARENA
+		map.back_shut = true
 		Sound.play("roar", 0.0)
-	if phase == Phase.ARENA and _fighting() == 0:
+	if phase == Phase.ARENA and fighting() == 0:
 		if waves_left > 0:
 			for m in StageMap.WAVES[StageMap.WAVES.size() - waves_left]:
 				var monster := _put_monster(m[0], m[1], m[2])
@@ -352,6 +362,7 @@ func _check_arena() -> void:
 		else:
 			phase = Phase.OPEN
 			map.gate_shut = false
+			map.back_shut = false
 			effects.sparks(Vector2(StageMap.GATE * 32 + 16, 230), 40, Palette.PINK, 200.0, 200.0)
 			effects.word(Vector2(StageMap.GATE * 32 + 16, 170), "SHOW TIME!", Palette.YELLOW)
 			Sound.play("power", 0.0)
@@ -361,7 +372,7 @@ func _check_arena() -> void:
 
 
 ## Monsters left of the wave that is on. Strays from the street do not count.
-func _fighting() -> int:
+func fighting() -> int:
 	return monsters.reduce(func(n: int, m: Monster): return n + int(m.hunts), 0)
 
 
@@ -421,7 +432,9 @@ func _on_all_out() -> void:
 
 ## Tries again from the last jukebox. Beaten monsters stay beaten.
 func retry() -> void:
-	phase = Phase.PLAY
+	# A gate that has been opened stays open.
+	phase = Phase.PLAY if map.gate_shut else Phase.OPEN
+	map.back_shut = false
 	waves_left = StageMap.WAVES.size()
 	for m in monsters:
 		if m.hunts:
@@ -495,11 +508,15 @@ func _draw_water() -> void:
 			_water.draw_rect(Rect2(x, y, long, 1), tones[i % 4])
 
 
-## A neon fence that closes the street until the last fight is won.
+## Neon fences that close the street until the last fight is won.
 func _draw_gate() -> void:
-	if not map.gate_shut:
-		return
-	var x := StageMap.GATE * 32
+	if map.gate_shut:
+		_draw_fence(StageMap.GATE * 32)
+	if map.back_shut:
+		_draw_fence(StageMap.BACK * 32)
+
+
+func _draw_fence(x: int) -> void:
 	_gate.draw_rect(Rect2(x + 2, 84, 6, 236), Palette.SHADE)
 	_gate.draw_rect(Rect2(x + 2, 84, 1, 236), Palette.STEEL)
 	_gate.draw_rect(Rect2(x + 24, 84, 6, 236), Palette.SHADE)

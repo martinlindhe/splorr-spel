@@ -62,8 +62,10 @@ const PROPS := [
 	["vending", 144], ["lamp", 146], ["sign2", 151], ["fence", 153], ["lamp", 156], ["fence", 160], ["fence", 164], ["sign0", 165], ["fence", 168], ["lamp", 172], ["fence", 172], ["sign1", 177],
 ]
 ## The last fight: a gate at GATE stays shut until every wave from ARENA on is beaten.
+## Another one at BACK closes behind the band, so that nobody gets lost up the street.
 const ARENA := 164
 const GATE := 180
+const BACK := 155
 const WAVES := [
 	[["slime", 176, 10], ["slime", 178, 10], ["slime", 160, 10]],
 	[["floater", 174, 3], ["crab", 178, 10], ["floater", 162, 4]],
@@ -73,6 +75,7 @@ const CONCERT := 184
 const CONCERT_WIDE := 13
 
 var gate_shut := true
+var back_shut := false
 var _solid := {}
 var _walk := {}
 
@@ -168,7 +171,7 @@ func _mirrors() -> void:
 # --- Standing and bumping ---------------------------------------------------
 
 func solid(cell: Vector2i) -> bool:
-	if cell.x < 0 or cell.x >= COLUMNS or (gate_shut and cell.x == GATE):
+	if cell.x < 0 or cell.x >= COLUMNS or (gate_shut and cell.x == GATE) or (back_shut and cell.x == BACK):
 		return true
 	return _solid.has(cell)
 

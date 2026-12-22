@@ -163,8 +163,26 @@ func _draw_stage(l: StageLevel) -> void:
 		for h in m.info.hearts:
 			draw_rect(Rect2(r.position + Vector2(1 + h * step, 37), Vector2(step - 1.0, 4)), Palette.RED if h < m.hearts else Palette.DUSK)
 	if l.phase == StageLevel.Phase.ARENA:
-		var text := "MONSTERS! WAVE %d OF %d" % [StageMap.WAVES.size() - l.waves_left, StageMap.WAVES.size()]
+		var text := "WAVE %d OF %d, %d LEFT" % [StageMap.WAVES.size() - l.waves_left, StageMap.WAVES.size(), l.fighting()]
 		_text(Vector2((size.x - _wide(text)) / 2.0, 21), text, Palette.ORANGE)
+		text = "BEAT THEM ALL TO OPEN THE GATE"
+		_text(Vector2((size.x - _wide(text)) / 2.0, 33), text, Palette.PEARL)
+		for m in l.monsters:
+			if m.hunts:
+				_point_at(l.position + m.middle() - position)
+
+
+## An arrow at the edge of the screen towards a monster that is out of sight.
+func _point_at(spot: Vector2) -> void:
+	var way := -1 if spot.x < -8.0 else 1 if spot.x > size.x + 8.0 else 0
+	if way == 0:
+		return
+	var tip := Vector2(6.0 if way < 0 else size.x - 7.0, clampf(roundf(spot.y), 70.0, 170.0))
+	tip.x -= way * (int(_time / 0.25) % 2) * 2
+	for i in 8:
+		draw_rect(Rect2(tip - Vector2(way * i, i + 1), Vector2(1, i * 2 + 3)), Palette.INK)
+	for i in range(1, 7):
+		draw_rect(Rect2(tip - Vector2(way * i, i - 1), Vector2(1, i * 2 - 1)), Palette.ORANGE)
 
 
 func _draw_title() -> void:

@@ -42,9 +42,18 @@ Speeds and jumps are in `LIST` in `scripts/stage/band_member.gd`, the thrown thi
 **Hits on the head hurt twice as much and give double points.** That is the "BONK!".
 Every seventh beaten monster leaves a heart.
 
+An attack also hits whatever is right on top of the band, even with a wall in front.
+
 ## The end
 
-A neon gate closes the street until three waves of monsters are beaten. After that the
+A neon gate closes the street in front of the stage, and another one shuts behind the band
+when the fight begins. Both open once three waves of monsters are beaten. The top of the
+screen shows the wave and how many are left, and an arrow at the edge points to any that are
+out of sight. An opened gate stays open, also after "TRY AGAIN".
+
+![The last fight](images/stage_arena.png)
+
+After that the
 band walks up on its stage and plays, and even the monsters dance. The
 rocket waits on top of the loudspeakers: after six seconds of music the game goes on to
 [level 2](level-2-space.md).
