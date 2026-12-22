@@ -78,5 +78,6 @@ There are no hand-painted files. Scripts in `tools/` draw every picture from sha
 | `font_art.gd` | The pixel font (English letters only) |
 | `logo_art.gd` | The SPLORR logo on the title screen and its glitter |
 | `mini_art.gd` | The band in miniature on the start screen |
+| `icon_art.gd` | The app icon in three sizes, and the phone on the "turn your phone" notice |
 
 `build_art.gd` runs them all and fails if a single pixel is off the palette or see-through.

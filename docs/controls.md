@@ -10,8 +10,8 @@
 - **Portraits** at the top left in level 1: tap one to steer that member.
 - **Pause** is at the top right.
 
-The controls are always shown on phones and tablets. On a computer they appear after the
-first touch. They keep clear of camera notches and rounded corners.
+The controls are always shown on phones and tablets, also in a browser. On a computer they
+appear after the first touch. They keep clear of camera notches and rounded corners.
 
 ## Keyboard and gamepad
 

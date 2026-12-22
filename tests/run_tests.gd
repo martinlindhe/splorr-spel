@@ -408,6 +408,22 @@ func _game() -> void:
 	await _tap(_button(main, "CONTINUE"))
 	await _frames(5)
 	_check("CONTINUE goes on", not main.menu.visible and space.time > then)
+	# In a browser the phone can be held upright.
+	var root := get_tree().root
+	var flat := root.size
+	root.size = Vector2i(1179, 2100)
+	await _frames(5)
+	_check("an upright phone is asked to turn", main.turn.visible and main.menu.page == Menu.Page.PAUSE and main.menu.visible)
+	_check("the notice covers everything", main.turn.size == Vector2(root.content_scale_size) and root.content_scale_size == Vector2i(196, 350), [main.turn.size, root.content_scale_size])
+	then = space.time
+	await _frames(20)
+	_check("nothing moves while upright", space.time == then)
+	root.size = flat
+	await _frames(5)
+	_check("turning back removes the notice", not main.turn.visible and main.menu.visible)
+	await _tap(_button(main, "CONTINUE"))
+	await _frames(5)
+	_check("and the game goes on", not main.menu.visible and space.time > then)
 	# Win level 2.
 	space.start_at_boss()
 	_check("the ant comes", await _until(func(): return space.boss != null))

@@ -11,6 +11,7 @@ const CityArt := preload("res://tools/city_art.gd")
 const FontArt := preload("res://tools/font_art.gd")
 const MiniArt := preload("res://tools/mini_art.gd")
 const LogoArt := preload("res://tools/logo_art.gd")
+const IconArt := preload("res://tools/icon_art.gd")
 const P := preload("res://scripts/palette.gd")
 
 const OUT := "res://assets/"
@@ -20,7 +21,7 @@ var _done: Array[Image] = []
 
 
 func _init() -> void:
-	for dir in ["band", "foes", "space", "stage", "world", "fx", "ui", "font"]:
+	for dir in ["band", "foes", "space", "stage", "world", "fx", "ui", "font", "icon"]:
 		DirAccess.make_dir_recursive_absolute(OUT + dir)
 	_figures()
 	_city()
@@ -39,6 +40,10 @@ func _init() -> void:
 	_save(mark.glint(), "ui/glint.png")
 	_save(mark.gleam(), "ui/gleam.png")
 	_save(MiniArt.new().sheet(), "band/mini.png")
+	var icon := IconArt.new()
+	_save(icon.turn(), "ui/turn.png")
+	for size in [144, 180, 512]:
+		_save(icon.icon(size), "icon/icon_%d.png" % size)
 	for i in 3:
 		_save(art.stars(i), "space/stars_%d.png" % (i + 1))
 	_save(P.nearest(), "ui/palette_lookup.png")

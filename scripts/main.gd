@@ -24,6 +24,7 @@ var _safe := Rect2()
 @onready var hud: Hud = $Interface/Hud
 @onready var touch: TouchPad = $Interface/TouchPad
 @onready var menu: Menu = $Interface/Menu
+@onready var turn: TurnNotice = $Interface/Turn
 
 
 func _ready() -> void:
@@ -157,13 +158,23 @@ static func view_for(window: Vector2i) -> Vector2i:
 
 
 func _view() -> Vector2i:
-	return view_for(get_window().size)
+	var window := get_window().size
+	if _upright():
+		# Only the notice is seen then, and it is shown large.
+		return window / maxi(1, mini(window.x / 180, window.y / 320))
+	return view_for(window)
+
+
+## A phone held upright. Apps are locked to landscape, but a web page cannot be.
+func _upright() -> bool:
+	var window := get_window().size
+	return touch.wanted and window.y > window.x
 
 
 ## Godot's own integer scaling would leave black bars instead of filling the window.
 func _fit_window() -> void:
 	var window := get_window().size
-	var view := view_for(window)
+	var view := _view()
 	if get_window().content_scale_size != view:
 		get_window().content_scale_size = view
 	var times := maxf(1.0, float(window.x) / view.x)
@@ -179,11 +190,17 @@ func _place_interface() -> void:
 	for c: Control in [hud, touch, menu]:
 		c.position = _safe.position.ceil()
 		c.size = _safe.size.floor()
+	turn.size = get_window().content_scale_size
 
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	var view := _view()
+	if get_window().content_scale_size != view:
+		_fit_window()
+	turn.visible = _upright()
+	if turn.visible:
+		pause()
 	# Two spare columns cover the sub-pixel shift.
 	if screen.size != view + Vector2i(2, 0):
 		screen.size = view + Vector2i(2, 0)

@@ -40,8 +40,9 @@ godot --path . res://tools/screenshots.tscn
 
 ## Phones
 
-The project is set to landscape either way up, the Mobile renderer and phone texture formats. There are no export presets yet, and
-the game has not been run on a phone.
+The project is set to landscape either way up, the Mobile renderer and phone texture formats. There
+are no presets for Android and iPhone apps yet, and the game has not been run on a phone. The
+quickest way to try it on one is the [web version](web.md).
 
 **Android:** install the export templates (Editor > Manage Export Templates), the Android
 SDK and a Java JDK, and point Godot to them in the editor settings. Then add an Android

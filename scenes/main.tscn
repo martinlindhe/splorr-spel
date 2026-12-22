@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo_bar.png" id="logo_bar"]
 [ext_resource type="Script" path="res://scripts/ui/logo_glitter.gd" id="glitter"]
+[ext_resource type="Script" path="res://scripts/ui/turn_notice.gd" id="turn"]
 
 [sub_resource type="AtlasTexture" id="logo_frame"]
 atlas = ExtResource("6")
@@ -68,3 +69,13 @@ theme_override_colors/font_color = Color(0.952941, 0.964706, 0.278431, 1)
 theme_override_colors/font_color = Color(0.886275, 0.517647, 0.815686, 1)
 
 [node name="Buttons" type="BoxContainer" parent="Interface/Menu"]
+
+[node name="Turn" type="Control" parent="Interface"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+theme = ExtResource("5")
+script = ExtResource("turn")
+
+[node name="Text" type="Label" parent="Interface/Turn"]
+text = "TURN YOUR PHONE"

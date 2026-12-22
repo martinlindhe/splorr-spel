@@ -31,7 +31,8 @@ var _held := {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wanted = OS.has_feature("mobile")
+	# In a browser, "mobile" is missing and the phone is told apart by these two.
+	wanted = OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
 	visibility_changed.connect(_let_go)
 
 

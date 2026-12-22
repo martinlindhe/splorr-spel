@@ -13,6 +13,7 @@ large ant.
 | [controls.md](controls.md) | Touch, keyboard and gamepad |
 | [graphics.md](graphics.md) | Palette, screen, layers, animation and how pictures are made |
 | [audio.md](audio.md) | Sound effects and music |
+| [web.md](web.md) | The version for browsers, and how to get it onto an iPhone |
 | [development.md](development.md) | Running, testing, rebuilding, and exporting to iPhone and Android |
 
 ## How the game hangs together

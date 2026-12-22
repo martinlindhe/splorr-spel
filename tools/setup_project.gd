@@ -28,6 +28,7 @@ func _init() -> void:
 		"application/run/main_scene": "res://scenes/main.tscn",
 		"application/boot_splash/bg_color": ink,
 		"application/boot_splash/show_image": false,
+		"application/config/icon": "res://assets/icon/icon_144.png",
 		"display/window/size/viewport_width": 640,
 		"display/window/size/viewport_height": 360,
 		"display/window/size/window_width_override": 1280,
