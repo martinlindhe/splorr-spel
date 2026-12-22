@@ -81,6 +81,73 @@ func space_sky() -> Canvas:
 	return c
 
 
+## Three layers of drifting stars for the start screen, from the farthest, dimmest and
+## smallest to the nearest. Each repeats every 960 pixels.
+func stars(layer: int) -> Canvas:
+	var c := Canvas.new(960, 720)
+	_rng.seed = 200 + layer
+	var tones: Array = [[P.DUSK, P.SLATE, P.DEEP], [P.STEEL, P.SLATE, P.AZURE, P.PLUM], [P.MIST, P.ICE, P.PINK, P.ASH]][layer]
+	for i in [300, 150, 64][layer]:
+		var x := _rng.randi_range(3, 956)
+		var y := _rng.randi_range(3, 716)
+		c.px(x, y, tones[i % tones.size()])
+		if layer == 1 and i % 5 == 0:
+			c.px(x + 1, y, tones[i % tones.size()])
+		if layer == 2 and i % 4 == 0:
+			# A few have four short rays.
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				c.px(x + d.x, y + d.y, P.STEEL)
+			c.px(x, y, P.WHITE)
+	return c
+
+
+## The planet cut out of the sky, so that the drifting stars pass behind it. 170x170.
+func planet() -> Canvas:
+	var c := Canvas.new(170, 170)
+	var sky := space_sky()
+	for y in 170:
+		for x in 170:
+			if Vector2(x + 0.5 - 85.0, y + 0.5 - 85.0).length() <= 84.0:
+				c.px(x, y, sky.img.get_pixel(715 + x, 215 + y))
+	return c
+
+
+## The landing dock on the start screen, 2 frames below each other with the lamps taking
+## turns. 340x48, the deck lies at the top.
+func dock() -> Canvas:
+	var c := Canvas.new(340, 96)
+	for f in 2:
+		var o := f * 48
+		# Braces under the deck, then the deck.
+		for k in 9:
+			var x := k * 38 - 8
+			c.line(x, o + 9, x + 19, o + 25, P.SLATE)
+			c.line(x + 1, o + 9, x + 20, o + 25, P.DUSK)
+			c.line(x + 38, o + 9, x + 19, o + 25, P.DUSK)
+		c.box(0, o + 24, 316, 4, P.DUSK, P.SLATE, P.INK)
+		c.box(0, o, 340, 10, P.SLATE, P.ASH, P.INK)
+		c.rect(0, o + 1, 339, 1, P.STEEL)
+		for k in 17:
+			c.rect(k * 20 + 9, o + 3, 1, 5, P.DUSK)
+		# Warning stripes where the ship stands.
+		for k in 13:
+			c.rect(224 + k * 8, o + 3, 4, 2, P.AMBER)
+			c.rect(222 + k * 8, o + 5, 4, 2, P.AMBER)
+		for k in 8:
+			var on := k % 2 == f
+			c.rect(k * 40 + 24, o + 11, 4, 2, P.GOLD if on else P.WOOD)
+			if on:
+				c.rect(k * 40 + 22, o + 13, 8, 1, P.WOOD)
+				c.rect(k * 40 + 23, o + 14, 6, 1, P.UMBER)
+		# Two engines keep it afloat.
+		for x in [60, 250]:
+			c.box(x, o + 26, 30, 9, P.SHADE, P.SLATE, P.INK)
+			c.rect(x + 5, o + 35, 20, 3 + f, P.AZURE)
+			c.rect(x + 8, o + 35, 14, 6 + f * 2, P.SKY)
+			c.rect(x + 11, o + 35, 8, 4 + f, P.ICE)
+	return c
+
+
 ## Torn clouds of gas. Repeats every 640 pixels.
 func nebula() -> Canvas:
 	var c := Canvas.new(640, 720)
@@ -637,22 +704,4 @@ func icons() -> Canvas:
 	c.stamp(36, 1, [".#.......#.", "..#.....#..", "...#####...", "..#######..", "..#.###.#..", "..#######..", "...#####...", "..#.....#.."], P.LIME)
 	c.stamp(49, 2, ["##...####..", "###.######.", "##########.", "###########", "##########.", "##..#####.."], P.PEARL)
 	c.stamp(62, 2, NOTE, P.GOLD)
-	return c
-
-
-## The game's logo: "SPLORR" in fat hand-set pixels would be text in a picture, so the
-## title screen only gets a burst of light behind the font. 300x110.
-func burst() -> Canvas:
-	var c := Canvas.new(300, 110)
-	for k in 28:
-		var a := k * TAU / 28.0
-		var long := 1.0 if k % 2 else 0.78
-		var tip := Vector2(150 + cos(a) * 148 * long, 55 + sin(a) * 53 * long)
-		for i in 160:
-			var t := i / 159.0
-			var p := Vector2(150, 55).lerp(tip, t)
-			var half := roundi((1.0 - t) * 14.0)
-			c.rect(int(p.x) - half, int(p.y) - half / 3, half * 2 + 1, half * 2 / 3 + 1, P.WINE)
-	c.ellipse(150, 55, 112, 38, P.PLUM)
-	c.ellipse(150, 55, 104, 33, P.INK)
 	return c

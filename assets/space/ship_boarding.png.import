@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b72oq2g477e60"
-path="res://.godot/imported/burst.png-12ccd2f2a973a05d2ce02c8e8ebd71d3.ctex"
+uid="uid://cc41ah3q5soks"
+path="res://.godot/imported/ship_boarding.png-030bab4f35b6826e7f75d4cba83e51c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/burst.png"
-dest_files=["res://.godot/imported/burst.png-12ccd2f2a973a05d2ce02c8e8ebd71d3.ctex"]
+source_file="res://assets/space/ship_boarding.png"
+dest_files=["res://.godot/imported/ship_boarding.png-030bab4f35b6826e7f75d4cba83e51c4.ctex"]
 
 [params]
 

@@ -15,6 +15,28 @@ and dying sparks.
 The five are drawn after the stage costumes of a real band. Each has a silhouette of its own:
 wide hat and tulle, ear flaps, straw, ruff, fur cap.
 
+## The logo
+
+![Title](images/title.png)
+
+The title screen shows the band's own SPLORR logo, redrawn as pixels after their poster:
+round, fat letters cut by a bar that runs to both edges of the screen, however wide it is.
+Chrome in flat bands, a purple neon ring and a shine that sweeps past every four seconds
+give it an eighties look. The bar glitters a little now and then, never in a rhythm: small
+stars open and close on it, and sometimes a gleam runs along it first
+(`scripts/ui/logo_glitter.gd`). It is the only picture with letters in it; all other text uses the
+pixel font.
+
+## The start screen
+
+- Three layers of stars drift by behind the planet, the dimmest slowest. They are on the
+  start screen only. (`SpaceLevel.start_screen`)
+- The band walks in along a landing dock, 22 pixels tall, and hops into the ship one after
+  the other. Each head shows up under the glass dome. Then the ship takes off and flies for a
+  while, dashes away, and the next dock drifts in with an empty ship.
+  (`scripts/space/boarding.gd`)
+- The miniatures are drawn pixel by pixel in `tools/mini_art.gd`, not shrunk.
+
 ## Screen
 
 - The game is drawn on a small screen and enlarged by a whole number. A 2400×1080 phone
@@ -54,5 +76,7 @@ There are no hand-painted files. Scripts in `tools/` draw every picture from sha
 | `world_art.gd` | Space, street, concert, effects, buttons |
 | `city_art.gd` | Sky and towers |
 | `font_art.gd` | The pixel font (English letters only) |
+| `logo_art.gd` | The SPLORR logo on the title screen and its glitter |
+| `mini_art.gd` | The band in miniature on the start screen |
 
 `build_art.gd` runs them all and fails if a single pixel is off the palette or see-through.

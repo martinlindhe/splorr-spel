@@ -61,7 +61,8 @@ func _still(_l: Level) -> Controls:
 
 
 func _screens() -> void:
-	for i in 60:
+	# While the band is climbing aboard.
+	for i in 312:
 		main._process(1.0 / 60.0)
 	await _shot("title")
 	_begin(1)

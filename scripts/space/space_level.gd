@@ -2,6 +2,10 @@ class_name SpaceLevel
 extends Level
 ## Level 2: fly to the right through space monsters, then beat the space ant.
 
+## The start screen's star layers, from the farthest to the nearest, and their speeds.
+const STARS := [preload("res://assets/space/stars_1.png"), preload("res://assets/space/stars_2.png"), preload("res://assets/space/stars_3.png")]
+const STAR_SPEEDS: Array[float] = [4.0, 11.0, 23.0]
+
 enum Phase { START, FLY, BOSS, WON, LOST }
 enum Pickup { HEART, LASER, BATTERY }
 
@@ -46,6 +50,11 @@ var _queue: Array[Dictionary] = []
 var _layers: Array[Dictionary] = []
 var _field := Node2D.new()
 var _clock := 0.0
+## How far the sky has gone by, in seconds at full speed.
+var _travel := 0.0
+var _boarding: Boarding
+## Hides the drifting stars behind the planet, on the start screen only.
+var _planet: Sprite2D
 var beaten := false
 var _rng := RandomNumberGenerator.new()
 
@@ -92,6 +101,25 @@ func show_off(from := 150.0) -> void:
 	ship.vel = Vector2.ZERO
 
 
+## The start screen: drifting stars, and the band walking in and climbing aboard.
+func start_screen() -> void:
+	show_off()
+	# Starts where the big station hangs to the right of the dock.
+	_travel = 41.0
+	for i in 3:
+		var stars := _layer(STARS[i], STAR_SPEEDS[i])
+		move_child(stars, i + 1)
+		_layers.insert(i + 1, _layers.pop_back())
+	_planet = Sprite2D.new()
+	_planet.texture = preload("res://assets/space/planet.png")
+	_planet.centered = false
+	add_child(_planet)
+	move_child(_planet, 4)
+	_boarding = Boarding.new()
+	_field.add_child(_boarding)
+	_field.move_child(_boarding, 0)
+
+
 func start_at_boss() -> void:
 	_clock = BOSS_TIME - 0.5
 	_queue.clear()
@@ -101,6 +129,7 @@ func start_at_boss() -> void:
 
 func _step(delta: float, input: Controls) -> void:
 	_clock += delta
+	_travel += delta * (_boarding.pace if _boarding else 1.0)
 	_fly(delta, input)
 	if phase in [Phase.FLY, Phase.BOSS]:
 		_spawn()
@@ -119,12 +148,16 @@ func _step(delta: float, input: Controls) -> void:
 	_move_pickups(delta)
 	_crash()
 	ship.animate(delta)
+	if _boarding:
+		_boarding.tick(delta, ship, view.x)
 	if ship.hearts <= 0 and phase != Phase.LOST:
 		_lose()
 
 
 func _fly(delta: float, input: Controls) -> void:
 	var wish := input.move
+	if _boarding:
+		return
 	if _clock == -INF:
 		ship.at.x = move_toward(ship.at.x, 150.0, delta * 130.0)
 		ship.at.y = 236.0 + sin(time * 1.3) * 12.0
@@ -456,8 +489,10 @@ func update_camera(_delta: float) -> float:
 		if i == 0:
 			# The planet hangs in the upper right of the screen.
 			s.position = Vector2(clampi(view.x - 960, view.x - 1280, 0), clampi(top - 190, view.y - 720, 0))
+			if _planet:
+				_planet.position = s.position + Vector2(715, 215)
 			continue
-		var from := Vector2(floorf(time * _layers[i].speed), 0)
+		var from := Vector2(floorf(_travel * _layers[i].speed), 0)
 		var front := i == _layers.size() - 1
 		s.region_rect = Rect2(from, Vector2(view.x, 40 if front else view.y))
 	return 0.0

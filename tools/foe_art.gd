@@ -44,11 +44,24 @@ func _eye(at: Vector2, r: float, look: Vector2, iris: Color, blink := false) -> 
 ## 4 flame frames across; rows: level, climbing, diving, blinking, hurt. 88x64 cells.
 ## Parked: one column, with the engine off and nobody inside.
 func ship(parked := false) -> Image:
-	return _grid(1 if parked else 4, 5, Vector2i(88, 64), Vector2i(42, 38), P.WHITE, _always_right, func(f: int, r: int):
+	return _ships(1 if parked else 4, 5, not parked, func(f: int, r: int): return Vector3i(f, r, 0 if parked else 5))
+
+
+## Parked while the band climbs in: 0 to 5 of them under the dome. The second row blinks.
+func ship_boarding() -> Image:
+	return _ships(6, 2, false, func(f: int, r: int): return Vector3i(0, r * 3, f))
+
+
+## look(column, row) gives the flame frame, the row of ship() and how many are aboard.
+func _ships(columns: int, rows: int, engine: bool, pick: Callable) -> Image:
+	return _grid(columns, rows, Vector2i(88, 64), Vector2i(42, 38), P.WHITE, _always_right, func(column: int, row: int):
+		var which: Vector3i = pick.call(column, row)
+		var f := which.x
+		var r := which.y
 		var nose: float = [0.0, -4.0, 4.0, 0.0, 1.0][r]
 		var long: float = [9.0, 13.0, 7.0, 11.0][f]
 		var tail := Vector2(-27, 1 - nose * 0.5)
-		if not parked:
+		if engine:
 			_capsule(_solid(P.EMBER), tail, tail + Vector2(-long, 0), 6.0, 1.5)
 			_capsule(_solid(P.AMBER), tail, tail + Vector2(-long * 0.7, 0), 4.2, 1.0)
 			_capsule(_solid(P.CREAM), tail, tail + Vector2(-long * 0.4, 0), 2.6, 0.8)
@@ -58,8 +71,7 @@ func ship(parked := false) -> Image:
 		_poly(_part(_darker(red), false), PackedVector2Array([Vector2(-22, -6), Vector2(-34, -24), Vector2(-20, -22), Vector2(-6, -9)]))
 		# The band sits squeezed together under a glass dome.
 		_ellipse(_part([P.NIGHT, P.DEEP, P.COBALT, P.AZURE], true), -5, -12, 19, 15)
-		if not parked:
-			_heads(f)
+		_heads(f, which.z)
 		_box(_solid(P.ICE), -17, -20, 2, 5)
 		_box(_solid(P.WHITE), -15, -23, 4, 2)
 		var hull := _part([P.SLATE, P.ASH, P.PEARL, P.WHITE], true)
@@ -86,32 +98,39 @@ func ship(parked := false) -> Image:
 				_box(_solid(P.WHITE), x, 5 + nose, 3, 3))
 
 
-func _heads(f: int) -> void:
+## The first "aboard" of them, counted from the front seat.
+func _heads(f: int, aboard: int) -> void:
 	var hop := f % 2
 	var skin := [P.BROWN, P.TAN, P.SAND, P.GOLD]
 	# Bassist, keyboardist, sound artist, drummer and guitarist, from the back seat to the front.
-	_ellipse(_part(skin, false), -18, -14 + hop, 3.4, 4)
-	_box(_solid(P.ASH), -20, -13 + hop, 6, 4)
-	_box(_solid(P.BLACK), -18, -16 + hop, 4, 2)
-	_box(_solid(P.DUSK), -21, -19 + hop, 7, 3)
-	_ellipse(_part(skin, false), -11, -15 - hop, 3.4, 4)
-	_box(_solid(P.ICE), -10, -16 - hop, 3, 2)
-	_box(_solid(P.PEARL), -14, -21 - hop, 7, 4)
-	_box(_solid(P.WHITE), -14, -12 - hop, 7, 2)
-	_ellipse(_part([P.MOSS, P.FERN, P.LEAF, P.TAN], false), -4.5, -16 + hop, 5, 6)
-	_ellipse(_part([P.RUST, P.EMBER, P.ORANGE, P.ORANGE], false), -3.5, -16 + hop, 4.2, 5.0)
-	_box(_solid(P.SAND), -3, -16 + hop, 3, 3)
-	_box(_solid(P.INK), -2, -16 + hop, 1, 1)
-	_ellipse(_part(skin, false), 1, -14 - hop, 3.4, 4)
-	_box(_solid(P.INK), 2, -15 - hop, 1, 1)
-	_box(_solid(P.UMBER), 1, -13 - hop, 3, 1)
-	_box(_solid(P.ASH), -3, -20 - hop, 7, 4)
-	_box(_solid(P.STEEL), -3, -16 - hop, 2, 5)
-	_ellipse(_part([P.STEEL, P.MIST, P.PEARL, P.WHITE], false), 7, -14 + hop, 3.4, 4.4)
-	_box(_solid(P.INK), 8, -15 + hop, 1, 1)
-	_box(_solid(P.INK), 7, -13 + hop, 3, 1)
-	_box(_solid(P.INK), 3, -18 + hop, 9, 1)
-	_box(_solid(P.SLATE), 4, -21 + hop, 6, 3)
+	if aboard > 4:
+		_ellipse(_part(skin, false), -18, -14 + hop, 3.4, 4)
+		_box(_solid(P.ASH), -20, -13 + hop, 6, 4)
+		_box(_solid(P.BLACK), -18, -16 + hop, 4, 2)
+		_box(_solid(P.DUSK), -21, -19 + hop, 7, 3)
+	if aboard > 3:
+		_ellipse(_part(skin, false), -11, -15 - hop, 3.4, 4)
+		_box(_solid(P.ICE), -10, -16 - hop, 3, 2)
+		_box(_solid(P.PEARL), -14, -21 - hop, 7, 4)
+		_box(_solid(P.WHITE), -14, -12 - hop, 7, 2)
+	if aboard > 2:
+		_ellipse(_part([P.MOSS, P.FERN, P.LEAF, P.TAN], false), -4.5, -16 + hop, 5, 6)
+		_ellipse(_part([P.RUST, P.EMBER, P.ORANGE, P.ORANGE], false), -3.5, -16 + hop, 4.2, 5.0)
+		_box(_solid(P.SAND), -3, -16 + hop, 3, 3)
+		_box(_solid(P.INK), -2, -16 + hop, 1, 1)
+	if aboard > 1:
+		_ellipse(_part(skin, false), 1, -14 - hop, 3.4, 4)
+		_box(_solid(P.INK), 2, -15 - hop, 1, 1)
+		_box(_solid(P.UMBER), 1, -13 - hop, 3, 1)
+		_box(_solid(P.ASH), -3, -20 - hop, 7, 4)
+		_box(_solid(P.STEEL), -3, -16 - hop, 2, 5)
+	if aboard > 0:
+		_ellipse(_part([P.STEEL, P.MIST, P.PEARL, P.WHITE], false), 7, -14 + hop, 3.4, 4.4)
+		_box(_solid(P.INK), 8, -15 + hop, 1, 1)
+		_box(_solid(P.INK), 7, -13 + hop, 3, 1)
+		_box(_solid(P.INK), 3, -18 + hop, 9, 1)
+		_box(_solid(P.SLATE), 4, -21 + hop, 6, 3)
+
 
 # --- Space monsters ---------------------------------------------------------
 

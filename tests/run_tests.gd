@@ -51,6 +51,61 @@ func _rules() -> void:
 	_head_hits()
 	_band_rules()
 	_fall_rules()
+	_glitter_rules()
+	_boarding_rules()
+
+
+func _glitter_rules() -> void:
+	var g := LogoGlitter.new()
+	add_child(g)
+	g.size = Vector2(640, 122)
+	var busy := 0
+	var starts: Array[int] = []
+	var inside := true
+	var was := false
+	for i in 60 * 60:
+		g.tick(1.0 / 60.0)
+		busy += int(g.busy())
+		if g.busy() and not was:
+			starts.append(i)
+		was = g.busy()
+		inside = inside and g.stars.all(func(s): return s.x >= 0.0 and s.x <= 640.0)
+	_check("the logo glitters only now and then", starts.size() >= 10 and busy < 60 * 60 * 0.45, [starts.size(), busy])
+	_check("the glitter stays on the bar", inside)
+	var gaps := {}
+	for i in range(1, starts.size()):
+		gaps[(starts[i] - starts[i - 1]) / 15] = true
+	_check("the glitter has no rhythm", gaps.size() >= 5, gaps.keys())
+	g.queue_free()
+
+
+func _boarding_rules() -> void:
+	var seen := []
+	for rate in [60, 120]:
+		var l := SpaceLevel.new()
+		_add(l)
+		l.start_screen()
+		var b: Boarding = l._boarding
+		var idle := Controls.new()
+		var steps: Array[int] = []
+		var states: Array[int] = [b.state]
+		var both := false
+		var left := 0.0
+		for i in rate * 50:
+			l.tick(1.0 / rate, idle)
+			if b.state == Boarding.State.DOCKED and states.size() == 1 and (steps.is_empty() or steps[-1] != b.aboard):
+				steps.append(b.aboard)
+			if b.state != states[-1]:
+				states.append(b.state)
+				if states.size() == 2:
+					left = l.time
+			both = both or (l.ship.visible and b._parked.visible)
+		_check("the band boards one by one", steps == [0, 1, 2, 3, 4, 5], steps)
+		_check("the start screen goes around", states.slice(0, 7) == [0, 1, 2, 3, 4, 0, 1], states)
+		_check("there is only one ship", not both)
+		seen.append(left)
+		l.queue_free()
+	_check("60 and 120 Hz board equally fast", absf(seen[0] - seen[1]) < 0.05, seen)
 
 
 func _run_and_jump(rate: int) -> Array:

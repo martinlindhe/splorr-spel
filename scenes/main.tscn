@@ -5,7 +5,13 @@
 [ext_resource type="Script" path="res://scripts/ui/touch_pad.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/menu.gd" id="4"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="5"]
-[ext_resource type="Texture2D" path="res://assets/ui/burst.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo_bar.png" id="logo_bar"]
+[ext_resource type="Script" path="res://scripts/ui/logo_glitter.gd" id="glitter"]
+
+[sub_resource type="AtlasTexture" id="logo_frame"]
+atlas = ExtResource("6")
+region = Rect2(0, 0, 460, 122)
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -40,11 +46,20 @@ anchors_preset = 0
 theme = ExtResource("5")
 script = ExtResource("4")
 
-[node name="Burst" type="TextureRect" parent="Interface/Menu"]
-offset_right = 300.0
-offset_bottom = 110.0
+[node name="LogoBar" type="TextureRect" parent="Interface/Menu"]
 mouse_filter = 2
-texture = ExtResource("6")
+texture = ExtResource("logo_bar")
+stretch_mode = 1
+
+[node name="Logo" type="TextureRect" parent="Interface/Menu"]
+offset_right = 460.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = SubResource("logo_frame")
+
+[node name="Glitter" type="Control" parent="Interface/Menu"]
+mouse_filter = 2
+script = ExtResource("glitter")
 
 [node name="Name" type="Label" parent="Interface/Menu"]
 theme_override_colors/font_color = Color(0.952941, 0.964706, 0.278431, 1)

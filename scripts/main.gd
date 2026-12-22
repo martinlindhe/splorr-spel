@@ -42,7 +42,7 @@ func _ready() -> void:
 
 func show_title() -> void:
 	_load(SpaceLevel.new(), 0)
-	(level as SpaceLevel).show_off()
+	(level as SpaceLevel).start_screen()
 	Sound.music("space")
 	menu.open(Menu.Page.TITLE)
 

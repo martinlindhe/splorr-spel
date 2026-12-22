@@ -14,11 +14,18 @@ const PAGES := {
 	Page.END: [["PLAY AGAIN", "level1"], ["TITLE", "title"]],
 }
 
+## The shine crosses the logo in these many frames, then the logo rests.
+const LOGO_FRAMES := 12
+const LOGO_STEP := 0.05
+const LOGO_REST := 4.0
+
 var page := Page.TITLE
 
 var _time := 0.0
 
-@onready var _burst: TextureRect = $Burst
+@onready var _logo: TextureRect = $Logo
+@onready var _logo_bar: TextureRect = $LogoBar
+@onready var _glitter: LogoGlitter = $Glitter
 @onready var _name: Label = $Name
 @onready var _line: Label = $Line
 @onready var _buttons: BoxContainer = $Buttons
@@ -38,10 +45,12 @@ func _ready() -> void:
 func open(which: Page) -> void:
 	page = which
 	show()
-	_burst.visible = page == Page.TITLE
+	_logo.visible = page == Page.TITLE
+	_logo_bar.visible = _logo.visible
+	_glitter.visible = _logo.visible
+	_name.visible = not _logo.visible
 	match page:
 		Page.TITLE:
-			_name.text = "SPLORR"
 			_line.text = "BEST %06d" % Settings.best if Settings.best > 0 else "A BAND. A ROCKET. A VERY LARGE ANT."
 		Page.PAUSE:
 			_name.text = "PAUSE"
@@ -110,9 +119,15 @@ func _place() -> void:
 	_name.reset_size()
 	_line.reset_size()
 	_buttons.reset_size()
-	_name.scale = Vector2.ONE * (6 if page == Page.TITLE else 4)
+	_name.scale = Vector2.ONE * 4
 	_name.position = Vector2(middle - floorf(_name.size.x * _name.scale.x / 2.0), top - floorf((_name.size.y - 2.5) * _name.scale.y / 2.0) + roundf(sin(_time * 2.0) * 2.0))
-	_burst.position = Vector2(middle - 150, top - 55)
-	_line.position = Vector2(middle - floorf(_line.size.x / 2.0), top + (42 if page == Page.TITLE else 24))
+	_logo.position = Vector2(middle - 230, top - 74)
+	_logo_bar.position = Vector2(0, _logo.position.y)
+	_logo_bar.size = Vector2(size.x, 122)
+	_glitter.position = _logo_bar.position
+	_glitter.size = _logo_bar.size
+	var frame := int(fmod(_time, LOGO_REST) / LOGO_STEP)
+	(_logo.texture as AtlasTexture).region.position.y = 122 * (frame if frame < LOGO_FRAMES else 0)
+	_line.position = Vector2(middle - floorf(_line.size.x / 2.0), top + (56 if page == Page.TITLE else 24))
 	var low := size.y - _buttons.size.y - 14.0 if not _buttons.vertical else top + 42.0
 	_buttons.position = Vector2(middle - floorf(_buttons.size.x / 2.0), floorf(low))

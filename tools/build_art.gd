@@ -9,6 +9,8 @@ const FoeArt := preload("res://tools/foe_art.gd")
 const WorldArt := preload("res://tools/world_art.gd")
 const CityArt := preload("res://tools/city_art.gd")
 const FontArt := preload("res://tools/font_art.gd")
+const MiniArt := preload("res://tools/mini_art.gd")
+const LogoArt := preload("res://tools/logo_art.gd")
 const P := preload("res://scripts/palette.gd")
 
 const OUT := "res://assets/"
@@ -23,14 +25,22 @@ func _init() -> void:
 	_figures()
 	_city()
 	var art := WorldArt.new()
-	for name in ["space_sky", "nebula", "space_far", "space_near", "space_front"]:
+	for name in ["space_sky", "nebula", "space_far", "space_near", "space_front", "planet", "dock"]:
 		_save(art.call(name), "space/%s.png" % name)
 	for name in ["laser", "mega", "eye_shot", "boom", "noise", "bolt", "pickups", "dizzy"]:
 		_save(art.call(name), "fx/%s.png" % name)
 	for name in ["tiles", "lamp", "signs", "shine", "fence", "vending", "concert", "jukebox"]:
 		_save(art.call(name), "stage/%s.png" % name)
-	for name in ["buttons", "stick", "icons", "burst"]:
+	for name in ["buttons", "stick", "icons"]:
 		_save(art.call(name), "ui/%s.png" % name)
+	var mark := LogoArt.new()
+	_save(mark.logo(), "ui/logo.png")
+	_save(mark.bar(), "ui/logo_bar.png")
+	_save(mark.glint(), "ui/glint.png")
+	_save(mark.gleam(), "ui/gleam.png")
+	_save(MiniArt.new().sheet(), "band/mini.png")
+	for i in 3:
+		_save(art.stars(i), "space/stars_%d.png" % (i + 1))
 	_save(P.nearest(), "ui/palette_lookup.png")
 	FontArt.build(OUT + "font/splorr.png", OUT + "font/splorr.fnt")
 	quit(_check())
@@ -78,6 +88,7 @@ func _figures() -> void:
 	jobs["fx/acid.png"] = func(): return FoeArt.new().acid()
 	jobs["space/ship.png"] = func(): return FoeArt.new().ship()
 	jobs["space/ship_parked.png"] = func(): return FoeArt.new().ship(true)
+	jobs["space/ship_boarding.png"] = func(): return FoeArt.new().ship_boarding()
 	jobs["foes/rock_big.png"] = func(): return FoeArt.new().asteroid(52, 4)
 	jobs["foes/rock_small.png"] = func(): return FoeArt.new().asteroid(28, 9)
 	for name in ["jelly", "bat_eye", "flyling", "slime", "floater", "crab", "worm", "ant_wings", "ant_body", "ant_head"]:
