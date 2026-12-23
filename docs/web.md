@@ -25,8 +25,24 @@ firewall. Anyone on that network can then open the game, and nothing else on the
 
 ## Putting it online
 
-Upload everything in `build/` to a web host with https. No special server settings are
-needed, because the game is built without threads.
+The game is at https://martinlindhe.github.io/splorr-spel/. GitHub Pages serves it from the
+branch `gh-pages`, which holds only the finished files, not the code. To publish a new
+build, from the project folder in PowerShell:
+
+```
+git worktree add ../splorr-pages gh-pages
+Copy-Item build/index.* ../splorr-pages
+git -C ../splorr-pages add -A
+git -C ../splorr-pages commit -m "Publish the web version"
+git -C ../splorr-pages push origin gh-pages
+git worktree remove ../splorr-pages
+```
+
+The page is updated after about a minute. Keep the empty file `.nojekyll` on the branch; it
+makes GitHub serve the files as they are.
+
+Any other web host with https works too: upload everything in `build/`. No special server
+settings are needed, because the game is built without threads.
 
 ## On an iPhone
 

@@ -28,7 +28,9 @@ var _safe := Rect2()
 
 
 func _ready() -> void:
-	get_window().size_changed.connect(_fit_window)
+	# Deferred, because Godot is still working with the old scale when it sends the signal.
+	# Changing the scale right then leaves the picture cut off or with a black border.
+	get_window().size_changed.connect(_fit_window, CONNECT_DEFERRED)
 	_fit_window()
 	_shader.shader = preload("res://scripts/picture.gdshader")
 	_shader.set_shader_parameter("shades", ImageTexture.create_from_image(Palette.shades(FADE_STEPS)))
