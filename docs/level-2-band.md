@@ -1,6 +1,6 @@
-# Level 1: the band
+# Level 2: the band
 
-A side-scrolling platformer. The player steers one of five band members and the other four
+A side-scrolling platformer. The band has landed: its rocket stands where the street begins. The player steers one of five band members and the other four
 follow.
 
 ![The band](images/band.png)
@@ -60,9 +60,8 @@ out of sight. An opened gate stays open, also after "TRY AGAIN".
 ![The last fight](images/stage_arena.png)
 
 After that the
-band walks up on its stage and plays, and even the monsters dance. The
-rocket waits on top of the loudspeakers: after six seconds of music the game goes on to
-[level 2](level-2-space.md).
+band walks up on its stage and plays, and even the monsters dance. After six seconds of
+music the score is shown. The band plays on behind it.
 
 ![The concert](images/concert.png)
 

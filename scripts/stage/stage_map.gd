@@ -1,6 +1,6 @@
 class_name StageMap
 extends Node2D
-## The street of the first level: what is where, and what you can stand on.
+## The street of the second level: what is where, and what you can stand on.
 ## Everything is counted in tiles of 32 pixels. The street surface is row 10.
 
 const TILE := 32

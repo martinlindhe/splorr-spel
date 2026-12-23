@@ -319,8 +319,8 @@ func _space() -> void:
 			l.ship.hearts = maxi(l.ship.hearts, 3)
 		if l.boss and ant_at == 0.0:
 			ant_at = l.time
-	_check("a robot can finish level 2", done[0], [l.time, l.phase])
-	print("Level 2: ant after %.0f s, done after %.0f s, %d hits taken, %d points" % [ant_at, l.time, hits, l.score])
+	_check("a robot can finish level 1", done[0], [l.time, l.phase])
+	print("Level 1: ant after %.0f s, done after %.0f s, %d hits taken, %d points" % [ant_at, l.time, hits, l.score])
 	l.queue_free()
 
 
@@ -345,8 +345,8 @@ func _stage(first: int) -> void:
 			far = maxf(far, l.band.body.at.x)
 			stuck = 0.0
 	var who: String = BandMember.LIST[first].name
-	_check("%s can finish level 1" % who, done[0], ["column", l.band.body.at.x / 32.0, "phase", l.phase, "time", l.time, "monsters", l.fighting()])
-	print("Level 1 with %s: done after %.0f s, %d hits taken, %d points" % [who, l.time, hits, l.score])
+	_check("%s can finish level 2" % who, done[0], ["column", l.band.body.at.x / 32.0, "phase", l.phase, "time", l.time, "monsters", l.fighting()])
+	print("Level 2 with %s: done after %.0f s, %d hits taken, %d points" % [who, l.time, hits, l.score])
 	l.queue_free()
 
 
@@ -403,39 +403,7 @@ func _game() -> void:
 	_check("starts on the title", main.number == 0 and main.menu.visible)
 	await _tap(_button(main, "PLAY"))
 	_check("PLAY starts level 1", await _until(func(): return main.number == 1 and main._dim == 0.0))
-	var stage := main.level as StageLevel
 	_check("touch controls are shown", main.touch.visible)
-	# The five and their buttons.
-	await _tap(main.hud.global_position + Vector2(6 + 2 * 40 + 17, 20))
-	_check("tapping a portrait picks that one", stage.band.order[0] == 2, stage.band.order)
-	await _tap(main.touch.size + Vector2(-56, -122))
-	_check("the change button changes", stage.band.order[0] != 2, stage.band.order)
-	await _frames(20)
-	_finger(main.touch.size + Vector2(-44, -52), true, 1)
-	_check("the jump button jumps", await _until(func(): return not stage.band.body.on_floor, 20))
-	_finger(main.touch.size + Vector2(-44, -52), false, 1)
-	_check("and it lands again", await _until(func(): return stage.band.body.on_floor, 120))
-	_finger(main.touch.size + Vector2(-110, -38), true, 1)
-	_check("the attack button throws", await _until(func(): return not stage._thrown.is_empty(), 60))
-	_finger(main.touch.size + Vector2(-110, -38), false, 1)
-	# Lose, and try again.
-	for i in 40:
-		stage.band.safe = 0.0
-		if stage.phase != StageLevel.Phase.LOST:
-			stage.band.hurt(1)
-		await _frames(1)
-	_check("losing asks for another try", await _until(func(): return main.menu.visible and main.menu.page == Menu.Page.LOST))
-	await _frames(5)
-	await _tap(_button(main, "TRY AGAIN"))
-	_check("TRY AGAIN goes on in the same level", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level == stage)
-	_check("with everybody awake", stage.band.members.all(func(m): return m.awake()))
-	# The last fight is won: on to the concert, and from there into space.
-	stage.score = 1234
-	stage.phase = StageLevel.Phase.OPEN
-	stage.map.gate_shut = false
-	stage.band.gather(Vector2(StageMap.CONCERT * 32 + 120, StageMap.FLOOR_Y))
-	_check("level 2 follows the concert", await _until(func(): return main.number == 2 and main._dim == 0.0, 1500))
-	_check("the score is carried over", main.level.score == 6234, main.level.score)
 	# Lose the ship, and try again.
 	var lost := main.level as SpaceLevel
 	await _until(func(): return lost.phase == SpaceLevel.Phase.FLY)
@@ -446,8 +414,8 @@ func _game() -> void:
 	_check("losing the ship asks for another try", await _until(func(): return main.menu.visible and main.menu.page == Menu.Page.LOST))
 	await _frames(5)
 	await _tap(_button(main, "TRY AGAIN"))
-	_check("TRY AGAIN starts level 2 over", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level != lost and main.number == 2)
-	_check("with the points from level 1", main.level.score == 6234, main.level.score)
+	_check("TRY AGAIN starts level 1 over", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level != lost and main.number == 1)
+	_check("without the points from the lost try", main.level.score == 0, main.level.score)
 	var space := main.level as SpaceLevel
 	_check("the ship flies in", await _until(func(): return space.phase == SpaceLevel.Phase.FLY))
 	# Stick with one finger, fire with another at the same time.
@@ -489,15 +457,59 @@ func _game() -> void:
 	await _tap(_button(main, "CONTINUE"))
 	await _frames(5)
 	_check("and the game goes on", not main.menu.visible and space.time > then)
-	# Win level 2.
+	# Win level 1.
 	space.start_at_boss()
 	_check("the ant comes", await _until(func(): return space.boss != null))
 	for i in 6:
 		space.boss.state = SpaceAnt.State.HOVER
 		space.boss.hit(i, 99)
 	space.boss.hit(6, 99)
+	_check("level 2 follows the space ant", await _until(func(): return main.number == 2 and main._dim == 0.0, 1500))
+	var points := main.total
+	_check("the score is carried over", points >= 5000 and main.level.score == points, [points, main.level.score])
+	# Start over from the pause menu.
+	var first := main.level
+	first.score += 100
+	main.pause()
+	await _frames(5)
+	await _tap(_button(main, "START OVER"))
+	_check("START OVER starts level 2 over", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level != first and main.number == 2)
+	_check("with the points from level 1", main.level.score == points, main.level.score)
+	var stage := main.level as StageLevel
+	# The five and their buttons.
+	await _tap(main.hud.global_position + Vector2(6 + 2 * 40 + 17, 20))
+	_check("tapping a portrait picks that one", stage.band.order[0] == 2, stage.band.order)
+	await _tap(main.touch.size + Vector2(-56, -122))
+	_check("the change button changes", stage.band.order[0] != 2, stage.band.order)
+	await _frames(20)
+	_finger(main.touch.size + Vector2(-44, -52), true, 1)
+	_check("the jump button jumps", await _until(func(): return not stage.band.body.on_floor, 20))
+	_finger(main.touch.size + Vector2(-44, -52), false, 1)
+	_check("and it lands again", await _until(func(): return stage.band.body.on_floor, 120))
+	_finger(main.touch.size + Vector2(-110, -38), true, 1)
+	_check("the attack button throws", await _until(func(): return not stage._thrown.is_empty(), 60))
+	_finger(main.touch.size + Vector2(-110, -38), false, 1)
+	# Lose, and try again.
+	for i in 40:
+		stage.band.safe = 0.0
+		if stage.phase != StageLevel.Phase.LOST:
+			stage.band.hurt(1)
+		await _frames(1)
+	_check("losing asks for another try", await _until(func(): return main.menu.visible and main.menu.page == Menu.Page.LOST))
+	await _frames(5)
+	await _tap(_button(main, "TRY AGAIN"))
+	_check("TRY AGAIN goes on in the same level", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level == stage)
+	_check("with everybody awake", stage.band.members.all(func(m): return m.awake()))
+	# The last fight is won: on to the concert, and that is the end.
+	stage.phase = StageLevel.Phase.OPEN
+	stage.map.gate_shut = false
+	stage.band.gather(Vector2(StageMap.CONCERT * 32 + 120, StageMap.FLOOR_Y))
 	# The end, and back to the title.
 	_check("the end is shown", await _until(func(): return main.menu.visible and main.menu.page == Menu.Page.END, 1500))
+	_check("without the status bar", not main.hud.visible)
+	var played := stage._playing
+	await _frames(20)
+	_check("the band plays on behind the end", main.level == stage and stage._playing > played)
 	await _frames(5)
 	await _tap(_button(main, "TITLE"))
 	_check("TITLE goes back", await _until(func(): return main.number == 0 and main._dim == 0.0))

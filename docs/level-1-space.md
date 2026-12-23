@@ -1,9 +1,9 @@
-# Level 2: space
+# Level 1: space
 
-A side scroller. After the concert the band takes off in its rocket. It flies to the right by itself; the player steers it around the
-screen and shoots.
+A side scroller. The band is on its way to its concert in a rocket, which flies to the right by
+itself. The player steers it around the screen and shoots.
 
-![Level 2](images/space_later.png)
+![Level 1](images/space_later.png)
 
 ## The ship
 
@@ -35,14 +35,16 @@ how many.
 
 ![The space ant](images/space_ant.png)
 
-It arrives after 66 seconds (`BOSS_TIME`), hovers on the right and spits fans of acid.
+It arrives after 66 seconds (`BOSS_TIME`), hovers on the right and spits fans of acid
+(145 pixels a second, `ACID_SPEED`).
 
-1. **Shoot off all six wings.** Each takes 14 hits and has its own bar at the top.
+1. **Shoot off all six wings.** Each takes 11 hits and has its own bar at the top.
 2. While any wing is left, shots bounce off the head with a "tink".
 3. With half of the wings gone it starts to lunge at the ship.
-4. With no wings left it can be **shot in the head** (46 hits), and then it dies.
+4. With no wings left it can be **shot in the head** (36 hits), and then it dies.
 
 The third wing shot off leaves a heart, the fifth a battery. Numbers are at
 the top of `scripts/space/space_ant.gd`; where the wings sit is in `ant_shape.gd`.
 
-If the ship is lost, "TRY AGAIN" starts the level over. The points from level 1 are kept.
+If the ship is lost, "TRY AGAIN" starts the level over. With the ant beaten the
+rocket flies on, and lands in the city of [level 2](level-2-band.md).

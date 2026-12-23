@@ -1,16 +1,17 @@
 class_name StageLevel
 extends Level
-## Level 1: the band runs through the rainy city, throws its instruments at monsters
+## Level 2: the band runs through the rainy city, throws its instruments at monsters
 ## and tries to reach its own concert.
 
 enum Phase { PLAY, ARENA, OPEN, CONCERT, LOST }
 
-const START := Vector2(150, StageMap.FLOOR_Y)
+## Far enough in for the whole band to stand beside its rocket.
+const START := Vector2(270, StageMap.FLOOR_Y)
 const CAMERA_GRIP := 6.0
 ## Where each member stands on the stage, from its middle, in the order of BandMember.LIST.
 const SPOTS: Array[float] = [-6.0, 118.0, -62.0, 64.0, -118.0]
 const CITY_WIDE := 5760
-## How long the band plays before it flies off into space.
+## How long the band plays before the end is shown. It plays on behind that.
 const SHOW_SECONDS := 6.0
 
 var phase := Phase.PLAY
@@ -31,7 +32,7 @@ var _kills := 0
 var _cam := 0.0
 var _look := 0.0
 var _playing := 0.0
-## The band's ride to the next level, parked on top of the loudspeakers.
+## The band came in this. It stands where the street begins.
 var _rocket := Sprite2D.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -122,7 +123,7 @@ func _furnish() -> void:
 	_rocket.vframes = 5
 	_rocket.centered = false
 	_rocket.offset = Vector2(-42, -38)
-	_rocket.position = Vector2(StageMap.CONCERT * 32 + 376, StageMap.FLOOR_Y - 218)
+	_rocket.position = Vector2(62, StageMap.FLOOR_Y - 26)
 	_things.add_child(_rocket)
 	for x in StageMap.JUKEBOXES:
 		var s := Sprite2D.new()

@@ -7,7 +7,7 @@ const FADE_STEPS := 6
 const FADE_SECONDS := 0.07
 
 var level: Level
-## 1 for the band, 2 for space, 0 on the title screen.
+## 1 for space, 2 for the band, 0 on the title screen.
 var number := 0
 ## Points from the levels before this one.
 var total := 0
@@ -51,11 +51,11 @@ func show_title() -> void:
 func start(which: int, keep_score := false) -> void:
 	if not keep_score:
 		total = 0
-	_load(StageLevel.new() if which == 1 else SpaceLevel.new(), which)
+	_load(SpaceLevel.new() if which == 1 else StageLevel.new(), which)
 	level.score = total
-	Sound.music("stage" if which == 1 else "space")
+	Sound.music("space" if which == 1 else "stage")
 	menu.close()
-	hud.announce("LEVEL %d" % which, "LATE FOR THE GIG" if which == 1 else "SPACE. THE LOUD ONE.")
+	hud.announce("LEVEL %d" % which, "SPACE. THE LOUD ONE." if which == 1 else "LATE FOR THE GIG")
 
 
 func _load(next: Level, which: int) -> void:
@@ -93,7 +93,8 @@ func _on_finished() -> void:
 	if record:
 		Settings.best = total
 		Settings.write()
-	(level as SpaceLevel).show_off(-60.0)
+	# The score is in the middle now, and the band takes a bow without its status bar.
+	hud.hide()
 	menu.show_end(total, record)
 
 

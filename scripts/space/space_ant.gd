@@ -1,6 +1,6 @@
 class_name SpaceAnt
 extends Node2D
-## The boss of the second level: a hovering space ant that spits acid. Its head cannot
+## The boss of the first level: a hovering space ant that spits acid. Its head cannot
 ## be hurt until all six wings are shot off.
 
 signal spat(from: Vector2, count: int, spread: float)
@@ -9,8 +9,9 @@ signal beaten
 
 enum State { ENTER, HOVER, CHARGE, SPIT, LUNGE, DYING }
 
-const WING_HP := 14
-const HEAD_HP := 46
+const WING_HP := 11
+const HEAD_HP := 36
+const ACID_SPEED := 145.0
 const WING_RADIUS := 19.0
 const HEAD_RADIUS := 25.0
 ## Head joint and head middle, seen from the chest.
@@ -82,7 +83,7 @@ func tick(delta: float, width: float) -> void:
 				_go(State.HOVER)
 		State.HOVER:
 			at = at.move_toward(hover, 170.0 * delta)
-			if _clock > maxf(0.7, 2.0 - lost * 0.2):
+			if _clock > maxf(1.0, 2.2 - lost * 0.2):
 				_go(State.LUNGE if lost >= 3 and _spits % 4 == 3 else State.CHARGE)
 		State.CHARGE:
 			at = at.move_toward(hover, 60.0 * delta)

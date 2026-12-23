@@ -1,6 +1,6 @@
 class_name SpaceFoe
 extends Sprite2D
-## One monster or rock in the second level.
+## One monster or rock in the first level.
 
 const KINDS := {
 	"jelly": {"art": preload("res://assets/foes/jelly.png"), "frames": 6, "step": 0.11, "radius": 16.0, "hp": 2, "score": 100, "speed": 62.0},

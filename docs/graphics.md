@@ -48,15 +48,15 @@ pixel font.
 
 ## Layers
 
-Level 1: sky (still), three rows of towers with fog between them, rain, the street, the
+Level 1: planet (still), haze, far rocks and stations, near rocks, the game, dark wreckage
+at the very top.
+
+Level 2: sky (still), three rows of towers with fog between them, rain, the street, the
 band, rain, and dark cables and leaves at the top. The lights of the two nearer rows are
 turned down when the art is built, so that the band and the monsters stand out.
 
-Level 2: planet (still), haze, far rocks and stations, near rocks, the game, dark wreckage
-at the very top.
-
-Grayscale pictures for checking the contrast: [level 1](images/stage_gray.png),
-[level 2](images/space_ant_gray.png).
+Grayscale pictures for checking the contrast: [level 1](images/space_ant_gray.png),
+[level 2](images/stage_gray.png).
 
 ## Animation
 

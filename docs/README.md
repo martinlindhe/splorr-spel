@@ -1,15 +1,15 @@
 # Splorr
 
-A silly pixel game for phones, made in Godot 4.8. A band fights its way
-through a rainy city to its own concert, then flies off into space and shoots down a very
-large ant.
+A silly pixel game for phones, made in Godot 4.8. A band flies
+through space, shoots down a very large ant, lands in a rainy city and has to fight its way
+to its own concert.
 
 ![Title](images/title.png)
 
 | Page | What it covers |
 | --- | --- |
-| [level-1-band.md](level-1-band.md) | The five band members, switching, attacks, monsters, the concert |
-| [level-2-space.md](level-2-space.md) | The spaceship, its lasers, the monsters and the space ant |
+| [level-1-space.md](level-1-space.md) | The spaceship, its lasers, the monsters and the space ant |
+| [level-2-band.md](level-2-band.md) | The five band members, switching, attacks, monsters, the concert |
 | [controls.md](controls.md) | Touch, keyboard and gamepad |
 | [graphics.md](graphics.md) | Palette, screen, layers, animation and how pictures are made |
 | [audio.md](audio.md) | Sound effects and music |
@@ -26,5 +26,5 @@ large ant.
   the test robots all end up there.
 - `scripts/settings.gd` saves sound, music and the best score in `user://splorr.cfg`.
 
-The score from level 1 is carried over to level 2, and is kept when level 2 is tried
-again. Level 2 can also be started directly from the title.
+The score from level 1 is carried over to level 2, and is kept when level 2 is
+started over. Level 2 can also be started directly from the title.

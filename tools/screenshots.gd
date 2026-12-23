@@ -65,7 +65,7 @@ func _screens() -> void:
 	for i in 312:
 		main._process(1.0 / 60.0)
 	await _shot("title")
-	_begin(1)
+	_begin(2)
 	_play(1.0, _still)
 	main.touch.wanted = true
 	main.touch.show()
@@ -80,7 +80,7 @@ func _screens() -> void:
 
 
 func _space() -> void:
-	_begin(2)
+	_begin(1)
 	_play(13.0, Robots.space)
 	await _shot("space")
 	_play(20.5, Robots.space)
@@ -102,15 +102,10 @@ func _space() -> void:
 		l.ship.hearts = 4
 	_play(1.8, Robots.space)
 	await _shot("space_ant_beaten")
-	while main.menu.page != Menu.Page.END:
-		_play(0.1, _still)
-	for i in 130:
-		main._process(1.0 / 60.0)
-	await _shot("the_end")
 
 
 func _stage() -> void:
-	_begin(1)
+	_begin(2)
 	var l := main.level as StageLevel
 	_play(0.8, _still)
 	await _shot("stage")
@@ -153,8 +148,13 @@ func _stage() -> void:
 	_at(l, StageMap.CONCERT * 32 + 120.0)
 	_play(4.0, _still)
 	await _shot("concert")
+	while main.menu.page != Menu.Page.END:
+		_play(0.1, _still)
+	for i in 130:
+		main._process(1.0 / 60.0)
+	await _shot("the_end")
 	# The edge of a hole, without monsters in the way.
-	_begin(1)
+	_begin(2)
 	l = main.level as StageLevel
 	for m in l.monsters:
 		m.hp = 0

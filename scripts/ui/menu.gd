@@ -129,5 +129,6 @@ func _place() -> void:
 	var frame := int(fmod(_time, LOGO_REST) / LOGO_STEP)
 	(_logo.texture as AtlasTexture).region.position.y = 122 * (frame if frame < LOGO_FRAMES else 0)
 	_line.position = Vector2(middle - floorf(_line.size.x / 2.0), top + (56 if page == Page.TITLE else 24))
-	var low := size.y - _buttons.size.y - 14.0 if not _buttons.vertical else top + 42.0
+	# At the end they stay below the feet of the band.
+	var low := size.y - _buttons.size.y - (4.0 if page == Page.END else 14.0) if not _buttons.vertical else top + 42.0
 	_buttons.position = Vector2(middle - floorf(_buttons.size.x / 2.0), floorf(low))

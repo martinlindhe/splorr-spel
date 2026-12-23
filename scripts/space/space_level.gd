@@ -1,6 +1,6 @@
 class_name SpaceLevel
 extends Level
-## Level 2: fly to the right through space monsters, then beat the space ant.
+## Level 1: fly to the right through space monsters, then beat the space ant.
 
 ## The start screen's star layers, from the farthest to the nearest, and their speeds.
 const STARS := [preload("res://assets/space/stars_1.png"), preload("res://assets/space/stars_2.png"), preload("res://assets/space/stars_3.png")]
@@ -93,17 +93,11 @@ func progress() -> float:
 	return 1.0 if beaten else clampf(_clock / BOSS_TIME, 0.0, 1.0)
 
 
-## Behind the title and the end: the ship just flies along.
-func show_off(from := 150.0) -> void:
-	_queue.clear()
-	_clock = -INF
-	ship.at = Vector2(from, 236)
-	ship.vel = Vector2.ZERO
-
-
 ## The start screen: drifting stars, and the band walking in and climbing aboard.
 func start_screen() -> void:
-	show_off()
+	_queue.clear()
+	_clock = -INF
+	ship.at = Boarding.CRUISE
 	# Starts where the big station hangs to the right of the dock.
 	_travel = 41.0
 	for i in 3:
@@ -157,10 +151,6 @@ func _step(delta: float, input: Controls) -> void:
 func _fly(delta: float, input: Controls) -> void:
 	var wish := input.move
 	if _boarding:
-		return
-	if _clock == -INF:
-		ship.at.x = move_toward(ship.at.x, 150.0, delta * 130.0)
-		ship.at.y = 236.0 + sin(time * 1.3) * 12.0
 		return
 	match phase:
 		Phase.START:
@@ -433,7 +423,7 @@ func _on_spat(from: Vector2, count: int, spread: float) -> void:
 	var aim := (ship.at - from).angle()
 	for i in count:
 		var turn := (i - (count - 1) / 2.0) * spread
-		_throw(from, Vector2.from_angle(aim + turn) * 165.0, "acid")
+		_throw(from, Vector2.from_angle(aim + turn) * SpaceAnt.ACID_SPEED, "acid")
 	effects.sparks(from, 6, Palette.LIME, 70.0, 0.0, Vector2(-60, 0))
 
 
