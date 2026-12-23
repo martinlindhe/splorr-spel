@@ -472,13 +472,19 @@ func _on_beaten() -> void:
 # --- Camera -----------------------------------------------------------------
 
 func update_camera(_delta: float) -> float:
-	var top := (view.y - FIELD) / 2
+	var middle := (view.y - FIELD) / 2
+	var top := middle
+	if top < 0:
+		# A phone shows only part of the height, and the ship decides which. The start
+		# screen shows the lowest part, so that the dock stays clear of the logo.
+		var share := 1.0 if _boarding else clampf(inverse_lerp(TOP, FIELD - EDGE.y, roundf(ship.at.y)), 0.0, 1.0)
+		top = -roundi(share * (FIELD - view.y))
 	_field.position = Vector2(0, top) + shake_offset()
 	for i in _layers.size():
 		var s: Sprite2D = _layers[i].sprite
 		if i == 0:
 			# The planet hangs in the upper right of the screen.
-			s.position = Vector2(clampi(view.x - 960, view.x - 1280, 0), clampi(top - 190, view.y - 720, 0))
+			s.position = Vector2(clampi(view.x - 960, view.x - 1280, 0), clampi(middle - 190, view.y - 720, 0))
 			if _planet:
 				_planet.position = s.position + Vector2(715, 215)
 			continue

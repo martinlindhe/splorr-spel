@@ -46,6 +46,7 @@ func _rules() -> void:
 	_check("phone 2400x1080 shows 800x360", Main.view_for(Vector2i(2400, 1080)) == Vector2i(800, 360))
 	_check("iPhone 2556x1179 shows 852x393", Main.view_for(Vector2i(2556, 1179)) == Vector2i(852, 393))
 	_check("tablet 2048x1536 shows 682x512", Main.view_for(Vector2i(2048, 1536)) == Vector2i(682, 512))
+	_phone_rules()
 	_same_speed()
 	_boss_rules()
 	_head_hits()
@@ -55,6 +56,32 @@ func _rules() -> void:
 	_hole_rules()
 	_glitter_rules()
 	_boarding_rules()
+
+
+## On phones the hero is at least a sixth of the screen's height, at whole enlargements.
+func _phone_rules() -> void:
+	for w: Vector2i in [Vector2i(2556, 1179), Vector2i(2556, 993), Vector2i(1334, 650), Vector2i(2796, 1290), Vector2i(2436, 1125), Vector2i(2265, 798), Vector2i(2340, 912), Vector2i(2400, 1080), Vector2i(1600, 720)]:
+		var view := Main.view_for(w, true)
+		_check("a phone of %s shows it large" % w, view.x >= 600 and view.y >= 264 and 64.0 / view.y > 1.0 / 6.0 and w.x / view.x == w.y / view.y, view)
+	_check("tablets look as before", Main.view_for(Vector2i(2048, 1536), true) == Main.view_for(Vector2i(2048, 1536)))
+	# The camera keeps the ship and the band in the picture, high up and low down.
+	var space := _add(SpaceLevel.new()) as SpaceLevel
+	space.set_view(Vector2i(600, 264))
+	for y: float in [SpaceLevel.TOP, 190.0, Level.FIELD - SpaceLevel.EDGE.y]:
+		space.ship.at.y = y
+		space.update_camera(0.0)
+		var seen := space._field.position.y + y
+		_check("the ship at %d is on a phone's screen" % y, seen > 45.0 and seen < 264.0 - 25.0, seen)
+	space.free()
+	var stage := _add(StageLevel.new()) as StageLevel
+	stage.set_view(Vector2i(600, 264))
+	for y: float in [320.0, 256.0, 128.0, 80.0]:
+		stage.band.body.at.y = y
+		for i in 120:
+			stage.update_camera(1.0 / 60.0)
+		var feet := stage.position.y + y
+		_check("the band at %d is on a phone's screen" % y, feet >= 64.0 and feet < 264.0 - 30.0, feet)
+	stage.free()
 
 
 func _glitter_rules() -> void:

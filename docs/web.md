@@ -46,8 +46,13 @@ settings are needed, because the game is built without threads.
 
 ## On an iPhone
 
-- Open the address in Safari. Share > Add to Home Screen gives it an icon and removes the
-  address bar.
+- Open the address in Safari, then Share > Add to Home Screen. Started from that icon the
+  game fills the whole screen like an app, also beside the notch. Safari itself always
+  keeps its bars; the notice for upright phones tells iPhone players about the icon.
+- The page is `web/shell.html`, Godot's own page with the settings for this. It also
+  measures the notch and the home bar, and `Main` keeps the status bar, the buttons and the
+  menus clear of them. After an update of Godot, compare it with the new `godot.html` in
+  the export templates.
 - Sound starts with the first tap. The silent switch on the side of the phone can mute it.
 - A web page cannot lock the phone to landscape. Held upright, the game pauses and asks the
   player to turn the phone. (`scripts/ui/turn_notice.gd`)

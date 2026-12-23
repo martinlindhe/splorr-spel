@@ -123,13 +123,17 @@ func _place() -> void:
 	_name.scale = Vector2.ONE * 4
 	_name.position = Vector2(middle - floorf(_name.size.x * _name.scale.x / 2.0), top - floorf((_name.size.y - 2.5) * _name.scale.y / 2.0) + roundf(sin(_time * 2.0) * 2.0))
 	_logo.position = Vector2(middle - 230, top - 74)
-	_logo_bar.position = Vector2(0, _logo.position.y)
-	_logo_bar.size = Vector2(size.x, 122)
+	# The bar crosses the whole screen, also beside a notch.
+	_logo_bar.position = Vector2(-position.x, _logo.position.y)
+	_logo_bar.size = Vector2(get_viewport_rect().size.x, 122)
 	_glitter.position = _logo_bar.position
 	_glitter.size = _logo_bar.size
 	var frame := int(fmod(_time, LOGO_REST) / LOGO_STEP)
 	(_logo.texture as AtlasTexture).region.position.y = 122 * (frame if frame < LOGO_FRAMES else 0)
 	_line.position = Vector2(middle - floorf(_line.size.x / 2.0), top + (56 if page == Page.TITLE else 24))
+	if page == Page.TITLE and size.y < 310.0:
+		# On a low screen the ship stands right below the logo, so the line moves aside.
+		_line.position = Vector2(middle + 210 - _line.size.x, top + 40)
 	# At the end they stay below the feet of the band.
-	var low := size.y - _buttons.size.y - (4.0 if page == Page.END else 14.0) if not _buttons.vertical else top + 42.0
+	var low := size.y - _buttons.size.y - (4.0 if page == Page.END else 14.0) if not _buttons.vertical else minf(top + 42.0, size.y - _buttons.size.y - 6.0)
 	_buttons.position = Vector2(middle - floorf(_buttons.size.x / 2.0), floorf(low))

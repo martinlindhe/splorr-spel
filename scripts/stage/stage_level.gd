@@ -30,6 +30,8 @@ var _checkpoint := START
 var _crowd: Array[Monster] = []
 var _kills := 0
 var _cam := 0.0
+## The top of the picture, used only when the screen is lower than the level.
+var _cam_top := float(FIELD)
 var _look := 0.0
 var _playing := 0.0
 ## The band came in this. It stands where the street begins.
@@ -473,9 +475,23 @@ func update_camera(delta: float) -> float:
 		exact += roundf(hero.x) - hero.x
 	var left := floorf(exact)
 	var top := (view.y - FIELD) / 2
+	if top < 0:
+		top = -roundi(_follow_height(delta))
 	position = Vector2(-left, top) + shake_offset()
 	_arrange(left, top)
 	return exact - left
+
+
+## Moves the camera up and down on phones, which show only part of the height.
+func _follow_height(delta: float) -> float:
+	var low := float(FIELD - view.y)
+	var goal := clampf(band.body.at.y - view.y * 0.62, 0.0, low)
+	if phase == Phase.CONCERT:
+		# Leaves room for the buttons of the end screen below the feet of the band.
+		goal = StageMap.FLOOR_Y + 60.0 - view.y
+	_cam_top = minf(_cam_top, maxf(low, goal))
+	_cam_top = goal + (_cam_top - goal) * exp(-CAMERA_GRIP * delta)
+	return _cam_top
 
 
 func _arrange(left: float, top: int) -> void:

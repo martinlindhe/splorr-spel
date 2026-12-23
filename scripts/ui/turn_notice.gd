@@ -11,6 +11,12 @@ const STEP := 0.2
 var _time := 0.0
 
 @onready var _text: Label = $Text
+@onready var _hint: Label = $Hint
+
+
+func _ready() -> void:
+	# Safari on an iPhone keeps its bars. Only a game on the home screen fills it all.
+	_hint.visible = OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.wantsHomeScreen"))
 
 
 func _process(delta: float) -> void:
@@ -19,6 +25,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	_text.reset_size()
 	_text.position = (size / 2.0 + Vector2(-_text.size.x / 2.0, CELL / 2.0 + 10.0)).floor()
+	_hint.reset_size()
+	_hint.position = Vector2((size.x - _hint.size.x) / 2.0, size.y - _hint.size.y - 40.0).floor()
 	queue_redraw()
 
 

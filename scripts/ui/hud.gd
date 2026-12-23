@@ -164,9 +164,11 @@ func _draw_stage(l: StageLevel) -> void:
 			draw_rect(Rect2(r.position + Vector2(1 + h * step, 37), Vector2(step - 1.0, 4)), Palette.RED if h < m.hearts else Palette.DUSK)
 	if l.phase == StageLevel.Phase.ARENA:
 		var text := "WAVE %d OF %d, %d LEFT" % [StageMap.WAVES.size() - l.waves_left, StageMap.WAVES.size(), l.fighting()]
-		_text(Vector2((size.x - _wide(text)) / 2.0, 21), text, Palette.ORANGE)
-		text = "BEAT THEM ALL TO OPEN THE GATE"
-		_text(Vector2((size.x - _wide(text)) / 2.0, 33), text, Palette.PEARL)
+		var order := "BEAT THEM ALL TO OPEN THE GATE"
+		# Below the portraits when there is no room beside them.
+		var y := 21.0 if (size.x - _wide(order)) / 2.0 > _portrait(l.band.members.size()).position.x else 65.0
+		_text(Vector2((size.x - _wide(text)) / 2.0, y), text, Palette.ORANGE)
+		_text(Vector2((size.x - _wide(order)) / 2.0, y + 12), order, Palette.PEARL)
 		for m in l.monsters:
 			if m.hunts:
 				_point_at(l.position + m.middle() - position)

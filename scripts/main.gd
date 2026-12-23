@@ -3,6 +3,8 @@ extends Node
 ## Draws the running level on a small screen, enlarges it by a whole number, and moves
 ## between title, levels and menus.
 
+## The least a phone shows.
+const PHONE_VIEW := Vector2i(600, 264)
 const FADE_STEPS := 6
 const FADE_SECONDS := 0.07
 
@@ -18,6 +20,9 @@ var _dim_goal := 0.0
 var _then := Callable()
 ## Space on each side that a camera notch or rounded corner takes, in game pixels.
 var _safe := Rect2()
+
+var _edges := Vector4.ZERO
+var _edges_wait := 0.0
 
 @onready var picture: SubViewportContainer = $Picture
 @onready var screen: SubViewport = $Picture/Screen
@@ -155,9 +160,12 @@ func _back() -> void:
 
 ## Game pixels to show for a window: the largest whole-number enlargement that still
 ## fits 640x360, with all remaining room used to show more of the world.
-static func view_for(window: Vector2i) -> Vector2i:
-	var times := maxi(1, mini(window.x / 640, window.y / 360))
-	return Vector2i(maxi(640, window.x / times), maxi(360, window.y / times))
+## Phones are small, so there less has to fit and everything gets bigger. The levels are
+## taller than that and move their camera up and down.
+static func view_for(window: Vector2i, phone := false) -> Vector2i:
+	var least := PHONE_VIEW if phone else Vector2i(640, 360)
+	var times := maxi(1, mini(window.x / least.x, window.y / least.y))
+	return Vector2i(maxi(least.x, window.x / times), maxi(least.y, window.y / times))
 
 
 func _view() -> Vector2i:
@@ -165,7 +173,7 @@ func _view() -> Vector2i:
 	if _upright():
 		# Only the notice is seen then, and it is shown large.
 		return window / maxi(1, mini(window.x / 180, window.y / 320))
-	return view_for(window)
+	return view_for(window, touch.wanted)
 
 
 ## A phone held upright. Apps are locked to landscape, but a web page cannot be.
@@ -185,8 +193,23 @@ func _fit_window() -> void:
 	if OS.has_feature("mobile"):
 		var area := DisplayServer.get_display_safe_area()
 		_safe = _safe.intersection(Rect2(Vector2(area.position) / times, Vector2(area.size) / times))
+	elif OS.has_feature("web"):
+		_safe = _safe.grow_individual(-_edges.x / times, -_edges.y / times, -_edges.z / times, -_edges.w / times)
 	if is_node_ready():
 		_place_interface()
+
+
+## The notch and the home bar in a browser, in screen pixels: left, top, right, bottom.
+## The page measures them, see web/shell.html. They can change without a new window size.
+func _check_edges(delta: float) -> void:
+	_edges_wait -= delta
+	if _edges_wait > 0.0:
+		return
+	_edges_wait = 0.5
+	var seen := str(JavaScriptBridge.eval("window.safeEdges ? safeEdges() : ''")).split_floats(",")
+	if seen.size() == 4 and Vector4(seen[0], seen[1], seen[2], seen[3]) != _edges:
+		_edges = Vector4(seen[0], seen[1], seen[2], seen[3])
+		_fit_window()
 
 
 func _place_interface() -> void:
@@ -198,6 +221,8 @@ func _place_interface() -> void:
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
+	if OS.has_feature("web"):
+		_check_edges(delta)
 	var view := _view()
 	if get_window().content_scale_size != view:
 		_fit_window()

@@ -50,9 +50,13 @@ pixel font.
 
 ## Screen
 
-- The game is drawn on a small screen and enlarged by a whole number. A 2400×1080 phone
-  shows 800×360 pixels at 3×, an iPhone with 2556×1179 shows 852×393 at 3×.
-- Room beyond 640×360 shows more of the world. Nothing is stretched. (`Main.view_for`)
+- The game is drawn on a small screen and enlarged by a whole number. A 1920×1080 screen
+  shows 640×360 pixels at 3×. Room beyond that shows more of the world. Nothing is
+  stretched. (`Main.view_for`)
+- Phones are small, so there only 600×264 pixels have to fit (`Main.PHONE_VIEW`) and
+  everything gets larger: a 2400×1080 phone shows 600×270 at 4×, an iPhone with 2556×1179
+  shows 639×294 at 4×. The levels are 360 pixels tall, so on phones their camera also moves
+  up and down, with the ship or with the band. Menus and texts move closer together.
 - The camera moves by parts of a pixel without jitter: the picture is two columns too wide
   and is shifted inside the window.
 - `scripts/picture.gdshader` snaps see-through rain back to the palette and does the fades.
