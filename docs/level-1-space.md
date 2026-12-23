@@ -1,6 +1,6 @@
 # Level 1: space
 
-A side scroller. The band is on its way to its concert in a rocket, which flies to the right by
+A side scroller. The band is on its way to its concert in a flying saucer, which flies to the right by
 itself. The player steers it around the screen and shoots.
 
 ![Level 1](images/space_later.png)
@@ -47,4 +47,4 @@ The third wing shot off leaves a heart, the fifth a battery. Numbers are at
 the top of `scripts/space/space_ant.gd`; where the wings sit is in `ant_shape.gd`.
 
 If the ship is lost, "TRY AGAIN" starts the level over. With the ant beaten the
-rocket flies on, and lands in the city of [level 2](level-2-band.md).
+ship flies on, and lands in the city of [level 2](level-2-band.md).

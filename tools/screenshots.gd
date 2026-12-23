@@ -13,6 +13,8 @@ func _ready() -> void:
 	Settings.saving = false
 	Settings.sound = false
 	Settings.music = false
+	# The pictures do not depend on whose computer this is.
+	Settings.best = 0
 	var parts: Array[String] = []
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):

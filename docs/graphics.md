@@ -15,6 +15,16 @@ and dying sparks.
 The five are drawn after the stage costumes of a real band. Each has a silhouette of its own:
 wide hat and tulle, ear flaps, straw, ruff, fur cap.
 
+## The ship
+
+![The ship](images/ship.png)
+
+Drawn in the spirit of the saucers and submarines of sixties television, with details of its own: a
+flat disc with a sharp nose, a raked band of windows with one of the band in each, an amber bubble
+on the roof, a swept fin, and a ring of running lights below. Drawn poses: level, climbing, diving,
+bubble flashing, and hit, when cabin and bubble turn red. Parked, it stands on two legs with
+its lights off. (`FoeArt.ship` in `tools/foe_art.gd`)
+
 ## The logo
 
 ![Title](images/title.png)
@@ -29,10 +39,11 @@ pixel font.
 
 ## The start screen
 
+- The tagline is "SPACE FARMER". The best score is shown under it once there is one.
 - Three layers of stars drift by behind the planet, the dimmest slowest. They are on the
   start screen only. (`SpaceLevel.start_screen`)
 - The band walks in along a landing dock, 22 pixels tall, and hops into the ship one after
-  the other. Each head shows up under the glass dome. Then the ship takes off and flies for a
+  the other. They drop in through the roof, and each head shows up in a window of its own. Then the ship takes off and flies for a
   while, dashes away, and the next dock drifts in with an empty ship.
   (`scripts/space/boarding.gd`)
 - The miniatures are drawn pixel by pixel in `tools/mini_art.gd`, not shrunk.

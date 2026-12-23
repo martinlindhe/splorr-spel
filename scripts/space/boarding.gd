@@ -23,9 +23,9 @@ const GAP := 34.0
 const FIRST_X := -16.0
 const HOP_X := PARKED.x - 50.0
 const HOP_SECONDS := 0.45
-const HOP_HIGH := 26.0
-## The hatch in the top of the glass dome.
-const HATCH := PARKED + Vector2(-5, -20)
+const HOP_HIGH := 38.0
+## Where the feet end up: on the cabin floor, below the hatch in the roof.
+const CABIN := PARKED + Vector2(-2, 6)
 ## One round takes the sky half a turn, so the far stations never hang behind the dock.
 const FLY_SECONDS := 19.0
 ## The sky moves this slowly while the ship is parked.
@@ -55,6 +55,7 @@ func _init() -> void:
 	_parked.vframes = 2
 	_parked.centered = false
 	_parked.offset = Vector2(-42, -38)
+	_parked.z_index = 1
 	add_child(_parked)
 	for i in BandMember.LIST.size():
 		var s := Sprite2D.new()
@@ -137,8 +138,10 @@ func _walk() -> void:
 			aboard += 1
 		elif hop >= 0.0:
 			var from := Vector2(HOP_X, PARKED.y + DECK)
-			s.position = (from.lerp(HATCH + Vector2(0, 14), hop) - Vector2(0, 4.0 * HOP_HIGH * hop * (1.0 - hop))).round()
+			s.position = (from.lerp(CABIN, hop) - Vector2(0, 4.0 * HOP_HIGH * hop * (1.0 - hop))).round()
 			s.frame_coords = Vector2i(6, i)
+			# On the way down they sink through the roof, behind the hull.
+			s.z_index = 0 if hop > 0.55 else 2
 		else:
 			s.position = Vector2(FIRST_X - i * GAP + _t * WALK_SPEED, PARKED.y + DECK).round()
 			s.frame_coords = Vector2i(int(_t / WALK_STEP + i * 2) % 6, i)

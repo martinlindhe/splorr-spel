@@ -5,10 +5,10 @@ const Canvas := preload("res://tools/canvas.gd")
 const FoeArt := preload("res://tools/foe_art.gd")
 const P := preload("res://scripts/palette.gd")
 
-const SCENE := 72
+const SCENE := 144
 ## Icon size to enlargement. Each size shows the middle of the same drawing, so that it is
 ## always enlarged by a whole number.
-const TIMES := {144: 2, 180: 3, 512: 8}
+const TIMES := {144: 1, 180: 2, 512: 4}
 
 static var _scene: Image
 
@@ -24,25 +24,25 @@ func icon(size: int) -> Image:
 	return img
 
 
-## The rocket with the whole band aboard, in front of a purple planet.
+## The ship with the whole band aboard, in front of a purple planet. The middle 90 pixels
+## hold everything that matters.
 func _draw_scene() -> Image:
 	var c := Canvas.new(SCENE, SCENE)
 	c.rect(0, 0, SCENE, SCENE, P.INK)
-	for s in [[12, 14, P.ICE], [22, 9, P.STEEL], [9, 30, P.SLATE], [30, 15, P.PINK], [14, 60, P.STEEL], [27, 63, P.ICE], [44, 61, P.SLATE], [61, 58, P.STEEL], [38, 8, P.SLATE]]:
-		c.px(s[0], s[1], s[2])
-	for s in [[17, 20], [54, 63]]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 60:
+		c.px(rng.randi_range(0, SCENE - 1), rng.randi_range(0, SCENE - 1), [P.SLATE, P.STEEL, P.ICE, P.PINK, P.SLATE][i % 5])
+	for s in [[40, 38], [104, 110], [48, 108], [18, 24], [126, 90]]:
 		c.rect(s[0] - 1, s[1], 3, 1, P.SKY)
 		c.rect(s[0], s[1] - 1, 1, 3, P.SKY)
 		c.px(s[0], s[1], P.WHITE)
-	c.ellipse(56, 18, 21, 21, P.WINE)
-	c.ellipse(54, 16, 18, 18, P.PLUM)
-	c.ellipse(48, 9, 6, 4, P.WINE)
-	c.ellipse(62, 14, 4, 3, P.WINE)
-	# The last cell of the upper row: everybody aboard.
-	var ship: Image = FoeArt.new().ship_boarding().get_region(Rect2i(440, 0, 88, 64))
-	c.blit(ship, -10, 8)
+	c.ellipse(97, 47, 31, 31, P.WINE)
+	c.ellipse(94, 44, 27, 27, P.PLUM)
+	c.ellipse(86, 34, 8, 5, P.WINE)
+	c.ellipse(106, 42, 6, 4, P.WINE)
+	c.blit(FoeArt.new().ship_flying(), 26, 46)
 	return c.img
-
 
 ## Upright, slanted, lying. Three drawings, 56 pixels each.
 func turn() -> Image:

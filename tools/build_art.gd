@@ -123,6 +123,13 @@ func _lineups(paths: Array) -> void:
 		foes.blit(img.get_region(Rect2i(0, 0, cell[1], cell[2])), x, 86 - cell[2])
 		x += cell[1]
 	foes.img.save_png("res://docs/images/monsters.png")
+	# The ship flying, waiting on its legs, and with everybody aboard.
+	var ships := Canvas.new(3 * 92, 70)
+	ships.rect(0, 0, ships.w, ships.h, P.SHADE)
+	var look := [["space/ship.png", 0], ["space/ship_boarding.png", 0], ["space/ship_boarding.png", 5]]
+	for i in 3:
+		ships.blit(_done[paths.find(look[i][0])].get_region(Rect2i(look[i][1] * 88, 0, 88, 64)), i * 92 + 2, 3)
+	ships.img.save_png("res://docs/images/ship.png")
 
 
 ## The band and the monsters move in front of these towers, so their lights are turned

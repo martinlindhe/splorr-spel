@@ -123,7 +123,7 @@ func _furnish() -> void:
 	_rocket.vframes = 5
 	_rocket.centered = false
 	_rocket.offset = Vector2(-42, -38)
-	_rocket.position = Vector2(62, StageMap.FLOOR_Y - 26)
+	_rocket.position = Vector2(62, StageMap.FLOOR_Y - 25)
 	_things.add_child(_rocket)
 	for x in StageMap.JUKEBOXES:
 		var s := Sprite2D.new()

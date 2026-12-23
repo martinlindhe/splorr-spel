@@ -41,15 +41,23 @@ func _eye(at: Vector2, r: float, look: Vector2, iris: Color, blink := false) -> 
 
 # --- The ship ---------------------------------------------------------------
 
-## 4 flame frames across; rows: level, climbing, diving, blinking, hurt. 88x64 cells.
-## Parked: one column, with the engine off and nobody inside.
+## A flying saucer of a ship after the model kits of the sixties: a wide flat nose, a
+## raked band of windows, an amber bubble on the roof, a swept fin and a ring of lights.
+## 4 flame frames across; rows: level, climbing, diving, bubble flashing, hurt. 88x64 cells.
+## Parked: one column, standing on its legs, with the engine off and nobody inside.
 func ship(parked := false) -> Image:
 	return _ships(1 if parked else 4, 5, not parked, func(f: int, r: int): return Vector3i(f, r, 0 if parked else 5))
 
 
-## Parked while the band climbs in: 0 to 5 of them under the dome. The second row blinks.
+## Parked while the band climbs in: 0 to 5 of them behind the windows. In the second row
+## the bubble flashes.
 func ship_boarding() -> Image:
 	return _ships(6, 2, false, func(f: int, r: int): return Vector3i(0, r * 3, f))
+
+
+## One level ship in flight with everybody aboard, for the app icon.
+func ship_flying() -> Image:
+	return _ships(1, 1, true, func(_f: int, _r: int): return Vector3i(0, 0, 5))
 
 
 ## look(column, row) gives the flame frame, the row of ship() and how many are aboard.
@@ -59,78 +67,131 @@ func _ships(columns: int, rows: int, engine: bool, pick: Callable) -> Image:
 		var f := which.x
 		var r := which.y
 		var nose: float = [0.0, -4.0, 4.0, 0.0, 1.0][r]
-		var long: float = [9.0, 13.0, 7.0, 11.0][f]
-		var tail := Vector2(-27, 1 - nose * 0.5)
+		var hull := [P.SLATE, P.ASH, P.PEARL, P.WHITE]
+		var under := [P.DUSK, P.STEEL, P.ASH, P.MIST]
+		var steel := [P.INK, P.DUSK, P.STEEL, P.PEARL]
+		var tail := Vector2(-27, 1 + _lean(-27, nose))
 		if engine:
-			_capsule(_solid(P.EMBER), tail, tail + Vector2(-long, 0), 6.0, 1.5)
-			_capsule(_solid(P.AMBER), tail, tail + Vector2(-long * 0.7, 0), 4.2, 1.0)
-			_capsule(_solid(P.CREAM), tail, tail + Vector2(-long * 0.4, 0), 2.6, 0.8)
-		_box(_part([P.INK, P.DUSK, P.STEEL, P.PEARL], false), -31, tail.y - 6, 7, 13)
-		var red := [P.RUST, P.BRICK, P.RED, P.EMBER]
-		# Far fin, body, then the near fin on top.
-		_poly(_part(_darker(red), false), PackedVector2Array([Vector2(-22, -6), Vector2(-34, -24), Vector2(-20, -22), Vector2(-6, -9)]))
-		# The band sits squeezed together under a glass dome.
-		_ellipse(_part([P.NIGHT, P.DEEP, P.COBALT, P.AZURE], true), -5, -12, 19, 15)
-		_heads(f, which.z)
-		_box(_solid(P.ICE), -17, -20, 2, 5)
-		_box(_solid(P.WHITE), -15, -23, 4, 2)
-		var hull := _part([P.SLATE, P.ASH, P.PEARL, P.WHITE], true)
-		_capsule(hull, tail + Vector2(5, 1), Vector2(16, 3 + nose), 11.5, 14.0)
-		_capsule(_part(red, false), tail + Vector2(6, 10), Vector2(8, 15 + nose), 2.2, 2.0)
-		_poly(_part(red, false), PackedVector2Array([Vector2(-14, 8), Vector2(-33, 23), Vector2(-18, 23), Vector2(0, 12)]))
-		# Two riveted panels.
-		_box(_solid(P.ASH), -13, -4, 1, 11)
-		for y in [-3, 1, 5]:
-			_box(_solid(P.STEEL), -16, y, 1, 1)
-		# The laser gun hangs under the chin.
-		_capsule(_part([P.INK, P.DUSK, P.STEEL, P.PEARL], false), Vector2(8, 16 + nose), Vector2(30, 16 + nose), 3.2, 2.2)
-		_box(_solid(P.PINK), 30, 15 + nose, 3, 3)
-		# A silly face: goggle eyes and a grin.
-		var look: Vector2 = [Vector2(1.6, 0), Vector2(1.2, -1.6), Vector2(1.2, 1.6), Vector2.ZERO, Vector2(-1, 0)][r]
-		_eye(Vector2(11, -4 + nose), 6.6, look, P.COBALT, r == 3)
-		_eye(Vector2(23, -3 + nose), 5.6, look, P.COBALT, r == 3)
-		if r == 4:
-			_ellipse(_solid(P.INK), 19, 9 + nose, 5, 4)
-			_ellipse(_solid(P.BRICK), 19, 10 + nose, 3, 2)
+			var long: float = [9.0, 13.0, 7.0, 11.0][f]
+			_capsule(_solid(P.EMBER), tail, tail + Vector2(-long, 0), 5.0, 1.5)
+			_capsule(_solid(P.AMBER), tail, tail + Vector2(-long * 0.7, 0), 3.4, 1.0)
+			_capsule(_solid(P.CREAM), tail, tail + Vector2(-long * 0.4, 0), 2.0, 0.8)
 		else:
-			_poly(_solid(P.INK), PackedVector2Array([Vector2(8, 5 + nose), Vector2(28, 5 + nose), Vector2(24, 11 + nose), Vector2(13, 11 + nose)]))
-			for x in [10, 14, 18, 22]:
-				_box(_solid(P.WHITE), x, 5 + nose, 3, 3))
+			for leg in [[9, 15, 11], [-13, -19, -24]]:
+				_capsule(_part(steel, false), Vector2(leg[0], 10), Vector2(leg[1], 22), 1.6, 1.2)
+				_capsule(_part(steel, false), Vector2(leg[0] - 5, 11), Vector2(leg[1], 22), 1.0, 0.8)
+				_box(_part([P.INK, P.SLATE, P.ASH, P.PEARL], false), leg[2], 22, 9, 3)
+		_box(_part(steel, false), -31, tail.y - 5, 6, 11)
+		# Swept fin with one red stripe.
+		_poly(_part(hull, false), _leaning([[-13, -17], [-26, -34], [-36, -34], [-29, -8]], nose))
+		_poly(_solid(P.RED), _leaning([[-23, -29], [-25, -32], [-35, -32], [-34, -29]], nose))
+		# The bubble on the roof.
+		var lamp: Array = [P.RED, P.EMBER, P.ORANGE] if r == 4 else [P.AMBER, P.CREAM, P.WHITE] if r == 3 else [P.WOOD, P.ORANGE, P.GOLD]
+		var roof := _lean(-5, nose)
+		_ellipse(_solid(lamp[0]), -5, -23 + roof, 5, 5.5)
+		_ellipse(_solid(lamp[1]), -5.5, -23.5 + roof, 3.8, 4.2)
+		_box(_solid(lamp[2]), -8, -27 + roof, 2, 2)
+		_box(_part(under, false), -12, -22 + roof, 14, 3)
+		# The ring of lights, half hidden by the disc above it.
+		var low := _lean(2, nose)
+		_poly(_part(steel, false), _leaning([[-15, 9], [19, 9], [14, 16], [-10, 16]], nose))
+		for i in 7:
+			var tone := P.RUST
+			if engine:
+				tone = [P.CREAM, P.AMBER, P.EMBER, P.RUST][posmod(i - f, 4)]
+			_box(_solid(tone), -8 + i * 3, 13 + low, 2, 2)
+		# The cabin and the back it leans on.
+		_poly(_part(hull, true), _leaning([[-29, 1], [-28, -9], [-24, -15], [-17, -19], [-5, -21], [9, -20], [16, -17], [27, -4], [30, 1]], nose))
+		# The disc: dark below, light above, with a sharp edge all around.
+		_poly(_part(under, false), _leaning([[44, 4], [36, 9], [22, 12], [-10, 12], [-24, 10], [-33, 5], [-33, 3]], nose))
+		_poly(_part(hull, false), _leaning([[-33, 4], [-27, 0], [-24, -5], [24, -5], [32, -2], [40, 1], [45, 4], [45, 5], [-33, 5]], nose))
+		_windows(f, which.z, nose, P.RUST if r == 4 else P.BROWN, P.EMBER if r == 4 else P.PEACH)
+		# An air grille under the lip of the nose.
+		for x in range(20, 34):
+			_box(_solid(P.STEEL if x % 4 == 3 else P.INK), x, 7 + _lean(x, nose), 1, 3 if x < 30 else 2)
+		# Side engine with a round intake.
+		_capsule(_part(hull, false), Vector2(-27, 6 + _lean(-27, nose)), Vector2(-6, 6 + _lean(-6, nose)), 2.6, 4.2)
+		_ellipse(_part(steel, false), -3, 6 + _lean(-3, nose), 2.6, 4.2)
+		_ellipse(_solid(P.BLACK), -2.5, 6 + _lean(-3, nose), 1.4, 2.8)
+		# The laser gun hangs under the chin.
+		var chin := _lean(24, nose)
+		_capsule(_part(steel, false), Vector2(20, 14 + chin), Vector2(30, 16 + chin), 2.2, 1.7)
+		_box(_solid(P.PINK), 30, 15 + chin, 3, 3))
+
+## How much lower a spot is when the nose is that much lower.
+func _lean(x: float, nose: float) -> float:
+	return roundf(nose * (x + 4.0) / 34.0)
 
 
-## The first "aboard" of them, counted from the front seat.
-func _heads(f: int, aboard: int) -> void:
+func _leaning(corners: Array, nose: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for c in corners:
+		out.append(Vector2(c[0], c[1] + nose * (c[0] + 4.0) / 34.0))
+	return out
+
+
+## The lit cabin with one window for each of the band, in a dark frame that leans forward.
+func _windows(f: int, aboard: int, nose: float, wall: Color, light: Color) -> void:
+	_poly(_solid(wall), _leaning([[-23, -17], [13, -17], [24, -4], [-26, -4]], nose))
+	_poly(_solid(light), _leaning([[-23, -17], [13, -17], [14.5, -15], [-23.5, -15]], nose))
+	_heads(f, aboard, nose)
+	var frame := P.DUSK
+	for x in 52:
+		# Upper and lower edge.
+		var at := x - 27
+		var drop := _lean(at, nose)
+		if at >= -24 and at <= 14:
+			_box(_solid(frame), at, -18 + drop, 1, 2)
+		_box(_solid(frame), at, -5 + drop, 1, 2)
+	for bar in [[-24, -27], [-15, -17], [-7, -7], [1, 2], [8, 12], [13, 23]]:
+		for i in 12:
+			var x: float = roundf(lerpf(bar[0], bar[1], i / 11.0))
+			_box(_solid(frame), x, -16 + i + _lean(x, nose), 2, 1)
+
+
+## The first "aboard" of them, counted from the front window.
+func _heads(f: int, aboard: int, nose: float) -> void:
 	var hop := f % 2
 	var skin := [P.BROWN, P.TAN, P.SAND, P.GOLD]
-	# Bassist, keyboardist, sound artist, drummer and guitarist, from the back seat to the front.
+	# Bassist, keyboardist, sound artist, drummer and guitarist, from the back to the front.
 	if aboard > 4:
-		_ellipse(_part(skin, false), -18, -14 + hop, 3.4, 4)
-		_box(_solid(P.ASH), -20, -13 + hop, 6, 4)
-		_box(_solid(P.BLACK), -18, -16 + hop, 4, 2)
-		_box(_solid(P.DUSK), -21, -19 + hop, 7, 3)
+		_shift = -19.0
+		var y := -9 + hop + _lean(-19, nose)
+		_ellipse(_part(skin, false), 0, y, 3.4, 4)
+		_box(_solid(P.ASH), -2, y + 1, 6, 3)
+		_box(_solid(P.BLACK), 0, y - 2, 4, 2)
+		_box(_solid(P.INK), -3, y - 5, 7, 3)
 	if aboard > 3:
-		_ellipse(_part(skin, false), -11, -15 - hop, 3.4, 4)
-		_box(_solid(P.ICE), -10, -16 - hop, 3, 2)
-		_box(_solid(P.PEARL), -14, -21 - hop, 7, 4)
-		_box(_solid(P.WHITE), -14, -12 - hop, 7, 2)
+		_shift = -10.5
+		var y := -9 - hop + _lean(-10, nose)
+		_ellipse(_part(skin, false), 0, y, 3.4, 4)
+		_box(_solid(P.COBALT), 1, y - 1, 3, 2)
+		_box(_solid(P.PEARL), -3, y - 5, 7, 4)
+		_box(_solid(P.WHITE), -3, y + 3, 7, 2)
 	if aboard > 2:
-		_ellipse(_part([P.MOSS, P.FERN, P.LEAF, P.TAN], false), -4.5, -16 + hop, 5, 6)
-		_ellipse(_part([P.RUST, P.EMBER, P.ORANGE, P.ORANGE], false), -3.5, -16 + hop, 4.2, 5.0)
-		_box(_solid(P.SAND), -3, -16 + hop, 3, 3)
-		_box(_solid(P.INK), -2, -16 + hop, 1, 1)
+		_shift = -1.5
+		var y := -9 + hop + _lean(-1, nose)
+		_ellipse(_part([P.MOSS, P.FERN, P.LEAF, P.TAN], false), -1, y, 4.2, 5)
+		_ellipse(_part([P.RUST, P.EMBER, P.ORANGE, P.ORANGE], false), 0, y, 3.8, 4.6)
+		_box(_solid(P.SAND), 0, y - 1, 3, 3)
+		_box(_solid(P.INK), 1, y - 1, 1, 1)
 	if aboard > 1:
-		_ellipse(_part(skin, false), 1, -14 - hop, 3.4, 4)
-		_box(_solid(P.INK), 2, -15 - hop, 1, 1)
-		_box(_solid(P.UMBER), 1, -13 - hop, 3, 1)
-		_box(_solid(P.ASH), -3, -20 - hop, 7, 4)
-		_box(_solid(P.STEEL), -3, -16 - hop, 2, 5)
+		_shift = 6.5
+		var y := -9 - hop + _lean(6, nose)
+		_ellipse(_part(skin, false), 0, y, 3.4, 4)
+		_box(_solid(P.INK), 1, y - 1, 1, 1)
+		_box(_solid(P.UMBER), 0, y + 1, 3, 1)
+		_box(_solid(P.ASH), -4, y - 5, 7, 4)
+		_box(_solid(P.STEEL), -4, y - 1, 2, 5)
 	if aboard > 0:
-		_ellipse(_part([P.STEEL, P.MIST, P.PEARL, P.WHITE], false), 7, -14 + hop, 3.4, 4.4)
-		_box(_solid(P.INK), 8, -15 + hop, 1, 1)
-		_box(_solid(P.INK), 7, -13 + hop, 3, 1)
-		_box(_solid(P.INK), 3, -18 + hop, 9, 1)
-		_box(_solid(P.SLATE), 4, -21 + hop, 6, 3)
-
+		_shift = 14.5
+		var y := -8 + hop + _lean(14, nose)
+		_ellipse(_part([P.STEEL, P.MIST, P.PEARL, P.WHITE], false), 0, y, 3.0, 4)
+		_box(_solid(P.INK), 1, y - 1, 1, 1)
+		_box(_solid(P.INK), 0, y + 1, 3, 1)
+		_box(_solid(P.BLACK), -4, y - 3, 8, 1)
+		_box(_solid(P.BLACK), -2, y - 5, 4, 2)
+	_shift = 0.0
 
 # --- Space monsters ---------------------------------------------------------
 

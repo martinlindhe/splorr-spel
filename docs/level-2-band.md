@@ -1,6 +1,6 @@
 # Level 2: the band
 
-A side-scrolling platformer. The band has landed: its rocket stands where the street begins. The player steers one of five band members and the other four
+A side-scrolling platformer. The band has landed: its ship stands where the street begins. The player steers one of five band members and the other four
 follow.
 
 ![The band](images/band.png)

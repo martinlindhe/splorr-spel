@@ -401,6 +401,12 @@ func _game() -> void:
 	add_child(main)
 	await _frames(5)
 	_check("starts on the title", main.number == 0 and main.menu.visible)
+	Settings.best = 0
+	main.menu.open(Menu.Page.TITLE)
+	var tagline: String = main.menu._line.text
+	Settings.best = 1234
+	main.menu.open(Menu.Page.TITLE)
+	_check("the tagline shows with and without a record", tagline == "SPACE FARMER" and main.menu._line.text == "SPACE FARMER\nBEST 001234", main.menu._line.text)
 	await _tap(_button(main, "PLAY"))
 	_check("PLAY starts level 1", await _until(func(): return main.number == 1 and main._dim == 0.0))
 	_check("touch controls are shown", main.touch.visible)

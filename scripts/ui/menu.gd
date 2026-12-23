@@ -40,6 +40,7 @@ func _ready() -> void:
 	frame.set_content_margin_all(5)
 	frame.anti_aliasing = false
 	_line.add_theme_stylebox_override("normal", frame)
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func open(which: Page) -> void:
@@ -51,7 +52,7 @@ func open(which: Page) -> void:
 	_name.visible = not _logo.visible
 	match page:
 		Page.TITLE:
-			_line.text = "BEST %06d" % Settings.best if Settings.best > 0 else "A BAND. A ROCKET. A VERY LARGE ANT."
+			_line.text = "SPACE FARMER" + ("\nBEST %06d" % Settings.best if Settings.best > 0 else "")
 		Page.PAUSE:
 			_name.text = "PAUSE"
 			_line.text = ""

@@ -1,6 +1,6 @@
 class_name Ship
 extends Sprite2D
-## The band's rocket: flies, blinks, grins and goes pew pew.
+## The band's ship: flies, flashes its bubble and goes pew pew.
 
 const SPEED := 205.0
 ## How quickly it reaches the wanted speed, per second.
