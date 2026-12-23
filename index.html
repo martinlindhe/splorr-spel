@@ -1,9 +1,17 @@
 <!DOCTYPE html>
+<!-- Godot's own page, changed so that the game fills the whole screen of an iPhone like
+     an app when it is opened from the home screen. See docs/web.md. -->
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>splorr-spel</title>
+		<!-- "cover" lets the picture go under the notch and the home bar. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="apple-mobile-web-app-title" content="SPLORR">
+		<meta name="theme-color" content="#121017">
+		<title>SPLORR</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -11,11 +19,33 @@ html, body, #canvas {
 	border: 0;
 }
 
+html, body {
+	background-color: #121017;
+	overflow: hidden;
+	overscroll-behavior: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Pinned, so that iOS cannot drag the page around under the thumbs. */
 body {
 	color: white;
-	background-color: black;
-	overflow: hidden;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
 	touch-action: none;
+}
+
+/* Never seen. Its padding tells how far the notch and the home bar reach in. */
+#edges {
+	position: fixed;
+	visibility: hidden;
+	pointer-events: none;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 #canvas {
@@ -93,8 +123,7 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
-<meta name="apple-mobile-web-app-title" content="SPLORR">
-<style>html, body, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }</style>
+
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -105,15 +134,28 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
+		<div id="edges"></div>
+
 		<div id="status">
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
+		<script>
+// Read by scripts/main.gd: left, top, right, bottom, in screen pixels.
+function safeEdges() {
+	const s = getComputedStyle(document.getElementById('edges'));
+	return [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map((v) => parseFloat(v) * devicePixelRatio).join(',');
+}
+// Read by scripts/ui/turn_notice.gd: an iPhone that shows the game inside Safari.
+window.wantsHomeScreen = /iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone;
+// Two fingers play the game, they do not zoom the page.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":964360,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":966264,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
