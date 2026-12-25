@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798023533|2653346';
+const CACHE_VERSION = '1798214177|2513057';
 /** @type {string} */
 const CACHE_PREFIX = 'splorr-spel-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
