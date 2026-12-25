@@ -44,6 +44,19 @@ makes GitHub serve the files as they are.
 Any other web host with https works too: upload everything in `build/`. No special server
 settings are needed, because the game is built without threads.
 
+## New versions and playing offline
+
+`web/worker.js` runs in the browser beside the game. Every start asks the server for the
+newest files, so a new version shows as soon as the page is opened or reloaded. Unchanged
+files are not downloaded again. The browser also saves a copy, used only when there is no
+connection or the server takes more than five seconds to answer. The copy is complete after
+the second visit.
+
+Godot's own worker does the opposite: it shows the saved copy first and keeps an old version
+until every tab with the game is closed. The plugin `addons/web_worker` therefore writes ours
+over it at every web export. Browsers that still have Godot's worker switch by themselves:
+the page reloads once.
+
 ## On an iPhone
 
 - Open the address in Safari, then Share > Add to Home Screen. Started from that icon the
@@ -56,8 +69,7 @@ settings are needed, because the game is built without threads.
 - Sound starts with the first tap. The silent switch on the side of the phone can mute it.
 - A web page cannot lock the phone to landscape. Held upright, the game pauses and asks the
   player to turn the phone. (`scripts/ui/turn_notice.gd`)
-- After an update, close the game completely and open it again. The browser keeps a copy so
-  that the game also starts without a connection.
+- After an update, close the game completely and open it again to get the new version.
 
 ## Differences from the app
 

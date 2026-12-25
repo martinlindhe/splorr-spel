@@ -32,6 +32,10 @@ window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"
 window/handheld/orientation=4
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/web_worker/plugin.cfg")
+
 [gui]
 
 common/auto_focus_strategy=1
