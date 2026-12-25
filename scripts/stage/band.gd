@@ -112,6 +112,8 @@ func tick(delta: float, input: Controls) -> void:
 	var before := body.at
 	_steer(delta, input, m)
 	_remember(delta, before)
+	# Falling in on the last heart has put somebody else in front by now.
+	m = leader()
 	m.at = body.at
 	m.facing = _facing
 	m.set_air(body.on_floor, body.vel.y < 0.0)
@@ -120,7 +122,9 @@ func tick(delta: float, input: Controls) -> void:
 	if m.animate(delta, body.at.x - before.x):
 		threw.emit(m, body.at + Vector2(_facing * 16, -44))
 	m.visible = safe <= 0.0 or fmod(safe, 0.16) < 0.1 or _stunned > 0.0
-	Level.flash(m, safe > SAFE_SECONDS - 0.08)
+	# For all of them, so that nobody is left white, whoever leads.
+	for one in members:
+		Level.flash(one, one == m and one.awake() and safe > SAFE_SECONDS - 0.08)
 	_follow(delta)
 
 
@@ -358,6 +362,7 @@ func walk_in(delta: float, places: Array[float], left: float) -> void:
 		m.animate(delta, m.at.x - before if m.visible_in_scene else 0.0)
 		m.visible_in_scene = m.at.x > -48.0
 		m.visible = m.visible_in_scene
+
 
 ## Walks everybody to their own spot on the stage. Returns true once they all play.
 func take_places(delta: float, spots: Array[float]) -> bool:

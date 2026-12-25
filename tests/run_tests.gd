@@ -57,6 +57,7 @@ func _rules() -> void:
 	_glitter_rules()
 	_boarding_rules()
 	_arrival_rules()
+	_drowning_rules()
 
 
 ## On phones the hero is at least a sixth of the screen's height, at whole enlargements.
@@ -192,6 +193,39 @@ func _arrival_rules() -> void:
 	c.attack = true
 	l.tick(1.0 / 60.0, c)
 	_check("a new press does", l.phase == StageLevel.Phase.PLAY and l._arrival._parked.visible and l.band.members.all(func(m): return m.visible))
+	l.free()
+
+
+## Falling into the water on the last heart changes the leader in the middle of a step.
+func _drowning_rules() -> void:
+	var l := _add(StageLevel.new()) as StageLevel
+	for m in l.monsters:
+		m.queue_free()
+	l.monsters.clear()
+	var idle := Controls.new()
+	var band := l.band
+	var hole: Vector2 = StageMap.holes()[0]
+	for i in 5:
+		var old := band.leader()
+		band.safe = 0.0
+		old.hearts = 1
+		band.body.at = Vector2((hole.x + hole.y) / 2.0, StageMap.FLOOR_Y + 69.0)
+		band.body.vel = Vector2(0, 200)
+		l.tick(1.0 / 60.0, idle)
+		var place := old.at
+		_check("%s is out after falling in on the last heart" % old.info.name, not old.awake())
+		_check("and is not left white", old.material == null)
+		if i == 4:
+			break
+		_check("the next one leads and flashes", band.leader() != old and band.leader().material != null)
+		for k in 120:
+			l.tick(1.0 / 60.0, idle)
+		_check("the one who is out stays put on the street", old.at == place and old.at.y == StageMap.FLOOR_Y and old.visible, [old.at, place])
+	_check("then the level is lost", l.phase == StageLevel.Phase.LOST)
+	l.retry()
+	for k in 120:
+		l.tick(1.0 / 60.0, idle)
+	_check("nobody is white after waking up", band.members.all(func(m): return m.awake() and m.material == null and m.visible))
 	l.free()
 
 
