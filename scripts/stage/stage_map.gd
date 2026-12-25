@@ -3,6 +3,8 @@ extends Node2D
 ## The street of the second level: what is where, and what you can stand on.
 ## Everything is counted in tiles of 32 pixels. The street surface is row 10.
 
+## How much the light of a street lamp covers of what is behind it.
+const LIGHT := 0.5
 const TILE := 32
 const COLUMNS := 200
 const STREET := 10
@@ -135,7 +137,7 @@ func _look(cell: Vector2i) -> int:
 	return INSIDE_LEFT if open_left else INSIDE_RIGHT if open_right else INSIDE + int(posmod(cell.x * 5 + cell.y * 3, 7) == 0)
 
 
-func _picture(art: Texture2D, at: Vector2, region := Rect2()) -> void:
+func _picture(art: Texture2D, at: Vector2, region := Rect2()) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = art
 	s.centered = false
@@ -144,6 +146,7 @@ func _picture(art: Texture2D, at: Vector2, region := Rect2()) -> void:
 		s.region_rect = region
 	s.position = at
 	add_child(s)
+	return s
 
 
 func _scenery() -> void:
@@ -156,6 +159,7 @@ func _scenery() -> void:
 		var x: int = p[1] * TILE + TILE / 2
 		match p[0]:
 			"lamp":
+				_picture(preload("res://assets/stage/lamp_glow.png"), Vector2(x - 36, FLOOR_Y - 150)).self_modulate.a = LIGHT
 				_picture(preload("res://assets/stage/lamp.png"), Vector2(x - 36, FLOOR_Y - 150))
 			"vending":
 				_picture(preload("res://assets/stage/vending.png"), Vector2(x - 20, FLOOR_Y - 62))

@@ -60,6 +60,9 @@ pixel font.
 - The camera moves by parts of a pixel without jitter: the picture is two columns too wide
   and is shifted inside the window.
 - `scripts/picture.gdshader` snaps see-through rain back to the palette and does the fades.
+- The rings of light around the street lamps (`lamp_glow.png`) are drawn half see-through, so the
+  city, the ship and the small band stay visible behind them. The same shader snaps the mix to
+  the palette. How much they cover is `LIGHT` in `scripts/stage/stage_map.gd`.
 
 ## Layers
 

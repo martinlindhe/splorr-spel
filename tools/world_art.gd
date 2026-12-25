@@ -464,11 +464,17 @@ func _container(c: Canvas, x: int, part: int) -> void:
 		c.glyph(x + 10, 9, 12, 13, 19, P.SKY)
 
 
-## A tall street lamp with ringed light. 72x150.
+## The ringed light of the street lamp. StageMap draws it half see-through. 72x60.
+func lamp_glow() -> Canvas:
+	var c := Canvas.new(72, 60)
+	for ring in [[34, P.BROWN], [17, P.WOOD]]:
+		c.ellipse(36, 30, ring[0], ring[0] * 0.85, ring[1])
+	return c
+
+
+## A tall street lamp without its light. 72x150.
 func lamp() -> Canvas:
 	var c := Canvas.new(72, 150)
-	for ring in [[34, P.SOIL], [25, P.UMBER], [16, P.BROWN]]:
-		c.ellipse(36, 30, ring[0], ring[0] * 0.85, ring[1])
 	c.rect(35, 24, 2, 126, P.STEEL)
 	c.rect(37, 24, 1, 126, P.INK)
 	c.box(31, 140, 10, 10, P.SHADE, P.SLATE, P.BLACK)
