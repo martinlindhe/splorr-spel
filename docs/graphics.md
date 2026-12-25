@@ -51,8 +51,13 @@ pixel font.
 ## Screen
 
 - The game is drawn on a small screen and enlarged by a whole number. A 1920×1080 screen
-  shows 640×360 pixels at 3×. Room beyond that shows more of the world. Nothing is
-  stretched. (`Main.view_for`)
+  shows 640×360 pixels at 3×. Nothing is stretched. (`Main.view_for`)
+- Other windows on a computer, also in a browser, get the whole number nearest to an exact
+  fit (`Main.times_for`). A maximized browser on a 2560×1440 screen shows 640×325 at 4×,
+  as large as the game's own full screen. Room to spare shows more of the world, and when
+  there is less than 360 pixels of height the camera moves up and down.
+- In a tall window the picture is at most three quarters as high as it is wide, and sits in
+  the middle. More than that would only repeat the scenery.
 - Phones are small, so there only 600×264 pixels have to fit (`Main.PHONE_VIEW`) and
   everything gets larger: a 2400×1080 phone shows 600×270 at 4×, an iPhone with 2556×1179
   shows 639×294 at 4×. The levels are 360 pixels tall, so on phones their camera also moves

@@ -5,6 +5,10 @@ extends Node
 
 ## The least a phone shows.
 const PHONE_VIEW := Vector2i(600, 264)
+## What a computer shows when the window fits it exactly.
+const DESK_VIEW := Vector2i(640, 360)
+## A picture is never taller than this part of its width, or than the field.
+const TALLEST := 0.75
 const FADE_STEPS := 6
 const FADE_SECONDS := 0.07
 
@@ -168,22 +172,46 @@ func _back() -> void:
 
 # --- Screen -----------------------------------------------------------------
 
-## Game pixels to show for a window: the largest whole-number enlargement that still
-## fits 640x360, with all remaining room used to show more of the world.
+## Game pixels to show for a window, at a whole-number enlargement. Remaining room shows
+## more of the world, up to a height where the scenery would begin to repeat.
 ## Phones are small, so there less has to fit and everything gets bigger. The levels are
 ## taller than that and move their camera up and down.
 static func view_for(window: Vector2i, phone := false) -> Vector2i:
-	var least := PHONE_VIEW if phone else Vector2i(640, 360)
-	var times := maxi(1, mini(window.x / least.x, window.y / least.y))
+	var room := room_for(window, phone)
+	return Vector2i(room.x, mini(room.y, maxi(Level.FIELD, ceili(room.x * TALLEST))))
+
+
+## The whole window in game pixels. In a tall one there is more of it than the picture uses.
+static func room_for(window: Vector2i, phone := false) -> Vector2i:
+	var times := times_for(window, phone)
+	var least := PHONE_VIEW if phone else DESK_VIEW * 3 / 4
 	return Vector2i(maxi(least.x, window.x / times), maxi(least.y, window.y / times))
 
 
+## Every game pixel becomes this many screen pixels wide and high. On a computer it is the
+## nearest whole number: a browser's bars take a little of the height, and rounding down
+## would make everything a whole step smaller for that.
+static func times_for(window: Vector2i, phone := false) -> int:
+	if phone:
+		return maxi(1, mini(window.x / PHONE_VIEW.x, window.y / PHONE_VIEW.y))
+	return maxi(1, roundi(minf(float(window.x) / DESK_VIEW.x, float(window.y) / DESK_VIEW.y)))
+
+
 func _view() -> Vector2i:
+	return _room() if _upright() else view_for(get_window().size, touch.wanted)
+
+
+func _room() -> Vector2i:
 	var window := get_window().size
 	if _upright():
 		# Only the notice is seen then, and it is shown large.
 		return window / maxi(1, mini(window.x / 180, window.y / 320))
-	return view_for(window, touch.wanted)
+	return room_for(window, touch.wanted)
+
+
+## How far down the picture begins, to be in the middle of a tall window.
+func _drop() -> int:
+	return (_room().y - _view().y) / 2
 
 
 ## A phone held upright. Apps are locked to landscape, but a web page cannot be.
@@ -195,16 +223,17 @@ func _upright() -> bool:
 ## Godot's own integer scaling would leave black bars instead of filling the window.
 func _fit_window() -> void:
 	var window := get_window().size
-	var view := _view()
-	if get_window().content_scale_size != view:
-		get_window().content_scale_size = view
-	var times := maxf(1.0, float(window.x) / view.x)
-	_safe = Rect2(Vector2.ZERO, view)
+	var room := _room()
+	if get_window().content_scale_size != room:
+		get_window().content_scale_size = room
+	var times := maxf(1.0, float(window.x) / room.x)
+	_safe = Rect2(Vector2.ZERO, room)
 	if OS.has_feature("mobile"):
 		var area := DisplayServer.get_display_safe_area()
 		_safe = _safe.intersection(Rect2(Vector2(area.position) / times, Vector2(area.size) / times))
 	elif OS.has_feature("web"):
 		_safe = _safe.grow_individual(-_edges.x / times, -_edges.y / times, -_edges.z / times, -_edges.w / times)
+	_safe = _safe.intersection(Rect2(Vector2(0, _drop()), _view()))
 	if is_node_ready():
 		_place_interface()
 
@@ -234,7 +263,7 @@ func _process(delta: float) -> void:
 	if OS.has_feature("web"):
 		_check_edges(delta)
 	var view := _view()
-	if get_window().content_scale_size != view:
+	if get_window().content_scale_size != _room():
 		_fit_window()
 	turn.visible = _upright()
 	if turn.visible:
@@ -254,7 +283,7 @@ func _process(delta: float) -> void:
 			input.pick = hud.picked
 		level.tick(delta, input)
 	hud.picked = -1
-	picture.position = Vector2(-level.update_camera(delta if playing else 0.0), 0)
+	picture.position = Vector2(-level.update_camera(delta if playing else 0.0), _drop())
 
 
 func _fade(delta: float) -> void:

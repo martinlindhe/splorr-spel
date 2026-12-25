@@ -46,6 +46,7 @@ func _rules() -> void:
 	_check("phone 2400x1080 shows 800x360", Main.view_for(Vector2i(2400, 1080)) == Vector2i(800, 360))
 	_check("iPhone 2556x1179 shows 852x393", Main.view_for(Vector2i(2556, 1179)) == Vector2i(852, 393))
 	_check("tablet 2048x1536 shows 682x512", Main.view_for(Vector2i(2048, 1536)) == Vector2i(682, 512))
+	_window_rules()
 	_phone_rules()
 	_same_speed()
 	_boss_rules()
@@ -58,6 +59,24 @@ func _rules() -> void:
 	_boarding_rules()
 	_arrival_rules()
 	_drowning_rules()
+
+
+## Browser windows on a computer are enlarged like the game's own window.
+func _window_rules() -> void:
+	# Window, enlargement, picture.
+	for w in [
+		[Vector2i(1280, 720), 2, Vector2i(640, 360)], [Vector2i(1920, 1080), 3, Vector2i(640, 360)], [Vector2i(2560, 1440), 4, Vector2i(640, 360)],
+		# Firefox beside other windows, and maximized on three screens.
+		[Vector2i(1043, 1262), 2, Vector2i(521, 391)], [Vector2i(2560, 1300), 4, Vector2i(640, 325)], [Vector2i(1920, 950), 3, Vector2i(640, 316)], [Vector2i(1366, 640), 2, Vector2i(683, 320)],
+	]:
+		_check("a window of %s is enlarged %d times" % [w[0], w[1]], Main.times_for(w[0]) == w[1] and Main.view_for(w[0]) == w[2], [Main.times_for(w[0]), Main.view_for(w[0])])
+	var bad := []
+	for x in range(960, 3841, 40):
+		for y in range(540, 2161, 40):
+			var view := Main.view_for(Vector2i(x, y))
+			if view.x < 480 or view.y < 270 or view.y > maxi(360, ceili(view.x * 0.75)) or (view.x > 960 and view.y > 540):
+				bad.append([x, y, view])
+	_check("no window shows far too much or too little", bad.is_empty(), bad.slice(0, 5))
 
 
 ## On phones the hero is at least a sixth of the screen's height, at whole enlargements.
@@ -494,6 +513,18 @@ func _tap(at: Vector2, index := 0) -> void:
 	await _frames(2)
 
 
+## With a mouse, which does not bring out the touch buttons.
+func _click(at: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = get_tree().root.get_final_transform() * at
+		e.global_position = e.position
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(3)
+
+
 func _frames(count: int) -> void:
 	for i in count:
 		await get_tree().process_frame
@@ -582,6 +613,21 @@ func _game() -> void:
 	await _tap(_button(main, "CONTINUE"))
 	await _frames(5)
 	_check("and the game goes on", not main.menu.visible and space.time > then)
+	# A tall window on a computer: large pixels, with the picture in the middle.
+	main.touch.wanted = false
+	root.size = Vector2i(1043, 1262)
+	await _frames(5)
+	_check("a tall window is filled in width", root.content_scale_size == Vector2i(521, 631) and main.screen.size == Vector2i(523, 391), [root.content_scale_size, main.screen.size])
+	_check("with the picture in the middle", main.picture.position.y == 120.0 and main.hud.global_position == Vector2(0, 120) and main.hud.size == Vector2(521, 391), [main.picture.position, main.hud.global_position, main.hud.size])
+	await _click(main.hud.global_position + Vector2(main.hud.size.x - 20, 18))
+	_check("the pause button is where it is drawn", main.menu.visible and main.menu.page == Menu.Page.PAUSE and not main.turn.visible)
+	await _frames(5)
+	await _click(_button(main, "CONTINUE"))
+	await _frames(5)
+	_check("and so are the menu's", not main.menu.visible)
+	main.touch.wanted = true
+	root.size = flat
+	await _frames(5)
 	# Win level 1.
 	space.start_at_boss()
 	_check("the ant comes", await _until(func(): return space.boss != null))

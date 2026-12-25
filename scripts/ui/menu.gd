@@ -119,6 +119,9 @@ func _place() -> void:
 	_line.visible = _line.text != ""
 	_name.reset_size()
 	_line.reset_size()
+	for b: Button in _buttons.get_children():
+		# Four in a row have to fit a narrow window.
+		b.custom_minimum_size.x = minf(118.0, floorf((size.x - 30.0) / 4.0))
 	_buttons.reset_size()
 	_name.scale = Vector2.ONE * 4
 	_name.position = Vector2(middle - floorf(_name.size.x * _name.scale.x / 2.0), top - floorf((_name.size.y - 2.5) * _name.scale.y / 2.0) + roundf(sin(_time * 2.0) * 2.0))
