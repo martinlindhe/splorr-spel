@@ -345,7 +345,19 @@ func _sample(t: float) -> Dictionary:
 	return {"at": between, "floor": a.floor and b.floor, "up": b.up, "facing": b.facing}
 
 
-# --- Concert ----------------------------------------------------------------
+# --- Arrival and concert ----------------------------------------------------
+
+## Everybody walks in line towards their places, which are still "left" pixels away.
+func walk_in(delta: float, places: Array[float], left: float) -> void:
+	for i in members.size():
+		var m := members[i]
+		var before := m.at.x
+		m.at = Vector2(places[i] - left, body.at.y)
+		m.facing = 1
+		m.set_air(true, false)
+		m.animate(delta, m.at.x - before if m.visible_in_scene else 0.0)
+		m.visible_in_scene = m.at.x > -48.0
+		m.visible = m.visible_in_scene
 
 ## Walks everybody to their own spot on the stage. Returns true once they all play.
 func take_places(delta: float, spots: Array[float]) -> bool:

@@ -44,9 +44,8 @@ func _eye(at: Vector2, r: float, look: Vector2, iris: Color, blink := false) -> 
 ## A flying saucer of a ship after the model kits of the sixties: a wide flat nose, a
 ## raked band of windows, an amber bubble on the roof, a swept fin and a ring of lights.
 ## 4 flame frames across; rows: level, climbing, diving, bubble flashing, hurt. 88x64 cells.
-## Parked: one column, standing on its legs, with the engine off and nobody inside.
-func ship(parked := false) -> Image:
-	return _ships(1 if parked else 4, 5, not parked, func(f: int, r: int): return Vector3i(f, r, 0 if parked else 5))
+func ship() -> Image:
+	return _ships(4, 5, true, func(f: int, r: int): return Vector3i(f, r, 5))
 
 
 ## Parked while the band climbs in: 0 to 5 of them behind the windows. In the second row
@@ -55,12 +54,17 @@ func ship_boarding() -> Image:
 	return _ships(6, 2, false, func(f: int, r: int): return Vector3i(0, r * 3, f))
 
 
+## Parked while the band climbs out, the guitarist first: 0 to 5 of them have left.
+func ship_leaving() -> Image:
+	return _ships(6, 2, false, func(f: int, r: int): return Vector3i(0, r * 3, -f if f > 0 else 5))
+
+
 ## One level ship in flight with everybody aboard, for the app icon.
 func ship_flying() -> Image:
 	return _ships(1, 1, true, func(_f: int, _r: int): return Vector3i(0, 0, 5))
 
 
-## look(column, row) gives the flame frame, the row of ship() and how many are aboard.
+## pick(column, row) gives the flame frame, the row of ship() and who is aboard, as in _heads().
 func _ships(columns: int, rows: int, engine: bool, pick: Callable) -> Image:
 	return _grid(columns, rows, Vector2i(88, 64), Vector2i(42, 38), P.WHITE, _always_right, func(column: int, row: int):
 		var which: Vector3i = pick.call(column, row)
@@ -149,33 +153,34 @@ func _windows(f: int, aboard: int, nose: float, wall: Color, light: Color) -> vo
 			_box(_solid(frame), x, -16 + i + _lean(x, nose), 2, 1)
 
 
-## The first "aboard" of them, counted from the front window.
+## The first "aboard" of them, counted from the front window. Below zero, that many have
+## left from the front.
 func _heads(f: int, aboard: int, nose: float) -> void:
 	var hop := f % 2
 	var skin := [P.BROWN, P.TAN, P.SAND, P.GOLD]
 	# Bassist, keyboardist, sound artist, drummer and guitarist, from the back to the front.
-	if aboard > 4:
+	if aboard > 4 or (aboard < 0 and 4 >= -aboard):
 		_shift = -19.0
 		var y := -9 + hop + _lean(-19, nose)
 		_ellipse(_part(skin, false), 0, y, 3.4, 4)
 		_box(_solid(P.ASH), -2, y + 1, 6, 3)
 		_box(_solid(P.BLACK), 0, y - 2, 4, 2)
 		_box(_solid(P.INK), -3, y - 5, 7, 3)
-	if aboard > 3:
+	if aboard > 3 or (aboard < 0 and 3 >= -aboard):
 		_shift = -10.5
 		var y := -9 - hop + _lean(-10, nose)
 		_ellipse(_part(skin, false), 0, y, 3.4, 4)
 		_box(_solid(P.COBALT), 1, y - 1, 3, 2)
 		_box(_solid(P.PEARL), -3, y - 5, 7, 4)
 		_box(_solid(P.WHITE), -3, y + 3, 7, 2)
-	if aboard > 2:
+	if aboard > 2 or (aboard < 0 and 2 >= -aboard):
 		_shift = -1.5
 		var y := -9 + hop + _lean(-1, nose)
 		_ellipse(_part([P.MOSS, P.FERN, P.LEAF, P.TAN], false), -1, y, 4.2, 5)
 		_ellipse(_part([P.RUST, P.EMBER, P.ORANGE, P.ORANGE], false), 0, y, 3.8, 4.6)
 		_box(_solid(P.SAND), 0, y - 1, 3, 3)
 		_box(_solid(P.INK), 1, y - 1, 1, 1)
-	if aboard > 1:
+	if aboard > 1 or (aboard < 0 and 1 >= -aboard):
 		_shift = 6.5
 		var y := -9 - hop + _lean(6, nose)
 		_ellipse(_part(skin, false), 0, y, 3.4, 4)
@@ -183,7 +188,7 @@ func _heads(f: int, aboard: int, nose: float) -> void:
 		_box(_solid(P.UMBER), 0, y + 1, 3, 1)
 		_box(_solid(P.ASH), -4, y - 5, 7, 4)
 		_box(_solid(P.STEEL), -4, y - 1, 2, 5)
-	if aboard > 0:
+	if aboard > 0 or (aboard < 0 and 0 >= -aboard):
 		_shift = 14.5
 		var y := -8 + hop + _lean(14, nose)
 		_ellipse(_part([P.STEEL, P.MIST, P.PEARL, P.WHITE], false), 0, y, 3.0, 4)

@@ -3,11 +3,17 @@ extends Level
 ## Level 2: the band runs through the rainy city, throws its instruments at monsters
 ## and tries to reach its own concert.
 
-enum Phase { PLAY, ARENA, OPEN, CONCERT, LOST }
+## The band has walked in and the player can take over.
+signal arrived
 
-## Far enough in for the whole band to stand beside its rocket.
+enum Phase { PLAY, ARENA, OPEN, CONCERT, LOST, ARRIVAL }
+
+## Far enough in for the whole band to be on the screen.
 const START := Vector2(270, StageMap.FLOOR_Y)
 const CAMERA_GRIP := 6.0
+## The band walks in at this speed, from this far to the left of START.
+const WALK_IN := 130.0
+const WALK_FROM := 310.0
 ## Where each member stands on the stage, from its middle, in the order of BandMember.LIST.
 const SPOTS: Array[float] = [-6.0, 118.0, -62.0, 64.0, -118.0]
 const CITY_WIDE := 5760
@@ -34,8 +40,12 @@ var _cam := 0.0
 var _cam_top := float(FIELD)
 var _look := 0.0
 var _playing := 0.0
-## The band came in this. It stands where the street begins.
-var _rocket := Sprite2D.new()
+## The band's ship, on its dock behind the street.
+var _arrival := Arrival.new()
+## Where everybody stands once they have walked in.
+var _places: Array[float] = []
+## The attack button has been let go since the level began.
+var _let_go := false
 var _rng := RandomNumberGenerator.new()
 
 var _sky := Sprite2D.new()
@@ -66,6 +76,7 @@ func _init() -> void:
 	near.board = preload("res://assets/world/board_noodles.png")
 	near.board_columns = 4
 	near.board_frames = PackedInt32Array([0, 1, 2, 3])
+	add_child(_arrival)
 	add_child(_rain_back)
 	add_child(_water)
 	_water.draw.connect(_draw_water)
@@ -119,14 +130,8 @@ func _fog(art: Texture2D, follow: float, drift: float) -> void:
 	_fogs.append({"sprite": s, "follow": follow, "drift": drift})
 
 
-## Things that can change: the rocket, monsters, pickups and jukeboxes.
+## Things that can change: monsters, pickups and jukeboxes.
 func _furnish() -> void:
-	_rocket.texture = preload("res://assets/space/ship_parked.png")
-	_rocket.vframes = 5
-	_rocket.centered = false
-	_rocket.offset = Vector2(-42, -38)
-	_rocket.position = Vector2(62, StageMap.FLOOR_Y - 25)
-	_things.add_child(_rocket)
 	for x in StageMap.JUKEBOXES:
 		var s := Sprite2D.new()
 		s.texture = preload("res://assets/stage/jukebox.png")
@@ -161,29 +166,78 @@ func _put_pickup(kind: String, at: Vector2) -> void:
 # --- Every frame ------------------------------------------------------------
 
 func _step(delta: float, input: Controls) -> void:
-	if phase == Phase.CONCERT:
+	if phase == Phase.ARRIVAL:
+		_arrive(delta, input)
+	elif phase == Phase.CONCERT:
 		_concert(delta)
 	elif phase != Phase.LOST:
 		band.tick(delta, input)
 	var hero := band.body.at
 	for m in monsters:
-		m.tick(delta, hero)
+		if phase == Phase.ARRIVAL:
+			m.wait(delta)
+		else:
+			m.tick(delta, hero)
 	_move_thrown(delta)
 	_move_globs(delta)
 	_pick_up()
 	_touch_monsters()
 	_check_jukeboxes()
 	_check_arena()
-	_rocket.frame_coords.y = 3 if fmod(time, 3.1) < 0.14 else 0
+	_arrival.tick(delta)
 	var out: Array[BandMember] = []
 	for m in band.members:
-		if absf(m.position.x - _cam - view.x / 2.0) < view.x:
+		if m.visible_in_scene and absf(m.position.x - _cam - view.x / 2.0) < view.x:
 			out.append(m)
 	_drips.tick(delta, out)
 	map.blink(time)
 	_water.queue_redraw()
 	_gate.queue_redraw()
 
+
+# --- The arrival ------------------------------------------------------------
+
+## Begins with the ship landing. Without this, the band is there from the start.
+func arrive() -> void:
+	phase = Phase.ARRIVAL
+	_arrival.clock = 0.0
+	for m in band.members:
+		_places.append(m.at.x)
+		m.visible_in_scene = false
+		m.hide()
+
+
+func _arrive(delta: float, input: Controls) -> void:
+	_let_go = _let_go or not input.attack
+	if input.jump or input.special or (input.attack and _let_go):
+		skip_arrival()
+		return
+	var left := WALK_FROM - (_arrival.clock + delta - Arrival.BACK) * WALK_IN
+	if left <= 0.0:
+		_end_arrival()
+		return
+	if left < WALK_FROM:
+		band.walk_in(delta, _places, left)
+
+
+## For players who have seen it before.
+func skip_arrival() -> void:
+	# Not by accident, with a finger that was still on the button.
+	if phase == Phase.ARRIVAL and time > 0.4:
+		_arrival.clock = INF
+		_end_arrival()
+
+
+func _end_arrival() -> void:
+	phase = Phase.PLAY
+	for m in band.members:
+		m.visible_in_scene = true
+		m.show()
+	band.gather(START)
+	arrived.emit()
+
+
+# --- Fighting ---------------------------------------------------------------
 
 func _on_threw(member: BandMember, from: Vector2) -> void:
 	var t := Thrown.new(member.info.throws, from, band.facing(), band.body.vel.x * 0.5)
@@ -299,7 +353,7 @@ func _hero_box() -> Rect2:
 
 
 func _touch_monsters() -> void:
-	if phase in [Phase.CONCERT, Phase.LOST]:
+	if phase in [Phase.CONCERT, Phase.LOST, Phase.ARRIVAL]:
 		return
 	for m in monsters:
 		if m.box().grow(-3.0).intersects(_hero_box()):
@@ -462,8 +516,12 @@ func progress() -> float:
 
 func update_camera(delta: float) -> float:
 	var hero := band.body.at
-	_look = move_toward(_look, band.facing() * 44.0, delta * 70.0)
+	if phase != Phase.ARRIVAL:
+		_look = move_toward(_look, band.facing() * 44.0, delta * 70.0)
 	var goal := hero.x + _look - view.x / 2.0
+	if phase == Phase.ARRIVAL:
+		# The edge of the screen is where the street begins, for walking off and on.
+		goal = 0.0
 	if phase == Phase.CONCERT:
 		goal = StageMap.CONCERT * 32 + 208 - view.x / 2.0
 	var most := float(StageMap.COLUMNS * 32 - view.x)
@@ -503,6 +561,7 @@ func _arrange(left: float, top: int) -> void:
 		var tall: int = f.sprite.texture.get_height()
 		f.sprite.position = Vector2(left, StageMap.FLOOR_Y - tall + 20)
 		f.sprite.region_rect = Rect2(floorf(left * f.follow + time * f.drift), 0, view.x, tall)
+	_arrival.position.x = left - floorf(left * Arrival.FOLLOW)
 	_rain_back.tick(time, left, -top, view)
 	_rain_front.tick(time, left, -top, view)
 	_overhead.position = Vector2(left - floorf(left * 1.3), -top)

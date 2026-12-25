@@ -37,6 +37,9 @@ func _run(parts: Array[String]) -> void:
 
 ## Shows the present moment and saves it.
 func _shot(file: String, gray := false) -> void:
+	# The game pauses by itself when another window takes over.
+	if main.menu.page == Menu.Page.PAUSE and file != "pause":
+		main.menu.close()
 	main._process(0.0)
 	for i in 3:
 		await get_tree().process_frame
@@ -55,6 +58,9 @@ func _play(seconds: float, robot: Callable) -> void:
 
 func _begin(which: int) -> void:
 	main.start(which)
+	if which == 2:
+		(main.level as StageLevel)._end_arrival()
+		(main.level as StageLevel)._arrival.clock = INF
 	main.hud._shown = 0.0
 
 
@@ -107,6 +113,12 @@ func _space() -> void:
 
 
 func _stage() -> void:
+	# The band walking off in the back, and in again in front.
+	main.start(2)
+	_play(5.8, _still)
+	await _shot("stage_arrival")
+	_play(3.4, _still)
+	await _shot("stage_walk_in")
 	_begin(2)
 	var l := main.level as StageLevel
 	_play(0.8, _still)

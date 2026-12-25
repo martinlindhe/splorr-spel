@@ -35,6 +35,8 @@ var on_floor := true
 var slide := Vector2.ZERO
 var hurt := 0.0
 var playing := false
+## False while they are still on their way, at the start of the level.
+var visible_in_scene := true
 
 var _attack := -1.0
 var _rest := 0.0

@@ -56,6 +56,7 @@ func _rules() -> void:
 	_hole_rules()
 	_glitter_rules()
 	_boarding_rules()
+	_arrival_rules()
 
 
 ## On phones the hero is at least a sixth of the screen's height, at whole enlargements.
@@ -135,6 +136,63 @@ func _boarding_rules() -> void:
 		seen.append(left)
 		l.queue_free()
 	_check("60 and 120 Hz board equally fast", absf(seen[0] - seen[1]) < 0.05, seen)
+
+
+## The ship lands, the small ones leave to the left, the big ones come in from there.
+func _arrival_rules() -> void:
+	var seen := []
+	for rate in [60, 120]:
+		var l := _add(StageLevel.new()) as StageLevel
+		var places := l.band.members.map(func(m): return m.at)
+		l.arrive()
+		var monsters := l.monsters.map(func(m): return m.body.at)
+		var idle := Controls.new()
+		idle.move.x = 1.0
+		var a := l._arrival
+		var out: Array[int] = []
+		var came: Array[int] = []
+		var twice := false
+		var too_soon := false
+		var i := 0
+		while l.phase == StageLevel.Phase.ARRIVAL and i < rate * 20:
+			l.tick(1.0 / rate, idle)
+			l.update_camera(1.0 / rate)
+			i += 1
+			twice = twice or a._flying.visible == a._parked.visible
+			for n in 5:
+				if a._walkers[n].visible and not n in out:
+					out.append(n)
+				if l.phase == StageLevel.Phase.ARRIVAL and l.band.members[n].visible:
+					if not n in came:
+						came.append(n)
+					# Nobody is in two places at once.
+					too_soon = too_soon or a._walkers[n].visible or not n in out
+			if l.phase == StageLevel.Phase.ARRIVAL and l._cam != 0.0:
+				too_soon = true
+		_check("there is one ship at a time", not twice)
+		_check("the small ones climb out in line", out == [0, 1, 2, 3, 4], out)
+		_check("the big ones come in the same order", came == [0, 1, 2, 3, 4], came)
+		_check("and only after the small ones have gone", not too_soon)
+		_check("the band ends up where the level begins", l.phase == StageLevel.Phase.PLAY and l.band.members.map(func(m): return m.at) == places and l.band.members.all(func(m): return m.visible))
+		_check("the monsters wait for the band", l.monsters.map(func(m): return m.body.at) == monsters)
+		_check("the ship stays, empty", a._parked.visible and a.empty() and a._parked.frame_coords.x == 5)
+		seen.append(float(i) / rate)
+		l.free()
+	_check("60 and 120 Hz arrive equally fast", absf(seen[0] - seen[1]) < 0.05 and seen[0] < 11.0, seen)
+	# A held button does not skip the scene, a new press does.
+	var l := _add(StageLevel.new()) as StageLevel
+	l.arrive()
+	var c := Controls.new()
+	c.attack = true
+	for i in 60:
+		l.tick(1.0 / 60.0, c)
+	_check("a held button does not skip the arrival", l.phase == StageLevel.Phase.ARRIVAL)
+	c.attack = false
+	l.tick(1.0 / 60.0, c)
+	c.attack = true
+	l.tick(1.0 / 60.0, c)
+	_check("a new press does", l.phase == StageLevel.Phase.PLAY and l._arrival._parked.visible and l.band.members.all(func(m): return m.visible))
+	l.free()
 
 
 func _run_and_jump(rate: int) -> Array:
@@ -498,6 +556,7 @@ func _game() -> void:
 		space.boss.hit(i, 99)
 	space.boss.hit(6, 99)
 	_check("level 2 follows the space ant", await _until(func(): return main.number == 2 and main._dim == 0.0, 1500))
+	_check("it begins with the ship landing, without buttons", main.arriving() and not main.touch.visible and main.hud._shown == 0.0)
 	var points := main.total
 	_check("the score is carried over", points >= 5000 and main.level.score == points, [points, main.level.score])
 	# Start over from the pause menu.
@@ -509,6 +568,19 @@ func _game() -> void:
 	_check("START OVER starts level 2 over", await _until(func(): return not main.menu.visible and main._dim == 0.0) and main.level != first and main.number == 2)
 	_check("with the points from level 1", main.level.score == points, main.level.score)
 	var stage := main.level as StageLevel
+	await _until(func(): return stage.time > 0.5)
+	_check("the ship lands again", main.arriving())
+	await _tap(main.hud.global_position + Vector2(main.hud.size.x - 20, 18))
+	_check("the pause button pauses the landing", main.menu.visible and main.arriving())
+	var landing := stage._arrival.clock
+	await _frames(20)
+	_check("and it stands still", stage._arrival.clock == landing)
+	await _tap(_button(main, "CONTINUE"))
+	await _frames(5)
+	_check("CONTINUE does not skip it", not main.menu.visible and main.arriving() and stage._arrival.clock > landing)
+	await _tap(Vector2(300, 200))
+	await _frames(2)
+	_check("a tap skips the landing", not main.arriving() and main.touch.visible and main.hud._shown > 0.0)
 	# The five and their buttons.
 	await _tap(main.hud.global_position + Vector2(6 + 2 * 40 + 17, 20))
 	_check("tapping a portrait picks that one", stage.band.order[0] == 2, stage.band.order)

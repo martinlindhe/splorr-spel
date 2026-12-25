@@ -62,7 +62,17 @@ func start(which: int, keep_score := false) -> void:
 	level.score = total
 	Sound.music("space" if which == 1 else "stage")
 	menu.close()
-	hud.announce("LEVEL %d" % which, "SPACE. THE LOUD ONE." if which == 1 else "LATE FOR THE GIG")
+	if which == 1:
+		hud.announce("LEVEL 1", "SPACE. THE LOUD ONE.")
+	else:
+		var stage := level as StageLevel
+		stage.arrived.connect(func(): hud.announce("LEVEL 2", "LATE FOR THE GIG"))
+		stage.arrive()
+
+
+## The opening scene of level 2 is on. Nothing can be steered yet.
+func arriving() -> bool:
+	return level is StageLevel and (level as StageLevel).phase == StageLevel.Phase.ARRIVAL
 
 
 func _load(next: Level, which: int) -> void:
@@ -237,7 +247,7 @@ func _process(delta: float) -> void:
 	_fade(delta)
 	var playing := not menu.visible or menu.page in [Menu.Page.TITLE, Menu.Page.END]
 	Sound.hush(not playing)
-	touch.visible = touch.wanted and not menu.visible
+	touch.visible = touch.wanted and not menu.visible and not arriving()
 	if playing:
 		var input := Controls.read() if not menu.visible else Controls.new()
 		if hud.picked >= 0:
@@ -261,3 +271,7 @@ func _fade(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		_back()
+	elif arriving() and not menu.visible and (event is InputEventScreenTouch or event is InputEventMouseButton) \
+			and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		# A touch also sends a click ahead of itself, before the pause button has seen it.
+		(level as StageLevel).skip_arrival()

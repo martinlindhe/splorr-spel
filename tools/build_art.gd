@@ -40,6 +40,7 @@ func _init() -> void:
 	_save(mark.glint(), "ui/glint.png")
 	_save(mark.gleam(), "ui/gleam.png")
 	_save(MiniArt.new().sheet(), "band/mini.png")
+	_save(MiniArt.new().sheet(true), "band/mini_left.png")
 	var icon := IconArt.new()
 	_save(icon.turn(), "ui/turn.png")
 	for size in [144, 180, 512]:
@@ -92,7 +93,7 @@ func _figures() -> void:
 	jobs["fx/keyboard.png"] = func(): return BandArt.new().keyboard_sheet()
 	jobs["fx/acid.png"] = func(): return FoeArt.new().acid()
 	jobs["space/ship.png"] = func(): return FoeArt.new().ship()
-	jobs["space/ship_parked.png"] = func(): return FoeArt.new().ship(true)
+	jobs["space/ship_leaving.png"] = func(): return FoeArt.new().ship_leaving()
 	jobs["space/ship_boarding.png"] = func(): return FoeArt.new().ship_boarding()
 	jobs["foes/rock_big.png"] = func(): return FoeArt.new().asteroid(52, 4)
 	jobs["foes/rock_small.png"] = func(): return FoeArt.new().asteroid(28, 9)

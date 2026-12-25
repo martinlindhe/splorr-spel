@@ -78,6 +78,12 @@ func tick(delta: float, hero: Vector2) -> void:
 	_show()
 
 
+## Breathes on the spot while the band is arriving.
+func wait(delta: float) -> void:
+	_age += delta
+	_show()
+
+
 func _hop(delta: float, hero: Vector2) -> void:
 	if body.on_floor and _pushed <= 0.0:
 		body.vel.x = 0.0

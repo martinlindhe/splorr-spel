@@ -55,7 +55,7 @@ func _input(event: InputEvent) -> void:
 	if Rect2(size.x - PAUSE.x - 8, 0, PAUSE.x + 8, PAUSE.y + 12).has_point(at):
 		pause_pressed.emit()
 		get_viewport().set_input_as_handled()
-	elif _level is StageLevel:
+	elif _level is StageLevel and (_level as StageLevel).phase != StageLevel.Phase.ARRIVAL:
 		for i in BandMember.LIST.size():
 			if _portrait(i).grow(3.0).has_point(at):
 				picked = i
@@ -152,6 +152,8 @@ func _draw_boss(boss: SpaceAnt) -> void:
 
 
 func _draw_stage(l: StageLevel) -> void:
+	if l.phase == StageLevel.Phase.ARRIVAL:
+		return
 	for i in l.band.members.size():
 		var m := l.band.members[i]
 		var r := _portrait(i)

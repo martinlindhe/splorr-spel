@@ -1,7 +1,32 @@
 # Level 2: the band
 
-A side-scrolling platformer. The band has landed: its ship stands where the street begins. The player steers one of five band members and the other four
+A side-scrolling platformer. The player steers one of five band members and the other four
 follow.
+
+## The arrival
+
+![The small ones walk off](images/stage_arrival.png)
+![The big ones walk in](images/stage_walk_in.png)
+
+The level begins with a scene of about ten seconds:
+
+1. The ship flies in from the left and lands on a dock behind the street.
+2. The five climb out through the roof, one by one, as miniatures, and walk off to the left.
+   Their windows go empty as they leave.
+3. When the last one is nearly out of sight they walk in again from the left, in front and at
+   full size. At their places the level is announced and the player takes over.
+
+The monsters stand still until then, and the touch buttons and portraits stay hidden. Jump,
+attack, the special attack or a tap anywhere skips the scene, but a button held down since
+before does not. It can be paused. "START OVER" plays it again; "TRY AGAIN" from a jukebox does not.
+
+The ship and the miniatures are in `scripts/stage/arrival.gd`, where every place follows from
+the clock alone. `StageLevel.arrive()` starts the scene and `Band.walk_in()` moves the big ones.
+Afterwards the ship stays on its dock, which slides by a little slower than the street.
+The miniatures have a sheet of their own for walking left (`assets/band/mini_left.png`), so
+that the light still comes from the top left.
+
+## The band
 
 ![The band](images/band.png)
 
