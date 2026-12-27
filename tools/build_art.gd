@@ -36,6 +36,7 @@ func _init() -> void:
 		_save(art.call(name), "ui/%s.png" % name)
 	var mark := LogoArt.new()
 	_save(mark.logo(), "ui/logo.png")
+	_save(mark.focus(), "ui/logo_focus.png")
 	_save(mark.bar(), "ui/logo_bar.png")
 	_save(mark.glint(), "ui/glint.png")
 	_save(mark.gleam(), "ui/gleam.png")

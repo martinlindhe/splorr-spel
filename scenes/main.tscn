@@ -1,18 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/touch_pad.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/menu.gd" id="4"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="5"]
-[ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/logo_show.gd" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo_bar.png" id="logo_bar"]
 [ext_resource type="Script" path="res://scripts/ui/logo_glitter.gd" id="glitter"]
 [ext_resource type="Script" path="res://scripts/ui/turn_notice.gd" id="turn"]
-
-[sub_resource type="AtlasTexture" id="logo_frame"]
-atlas = ExtResource("6")
-region = Rect2(0, 0, 460, 122)
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -52,11 +48,11 @@ mouse_filter = 2
 texture = ExtResource("logo_bar")
 stretch_mode = 1
 
-[node name="Logo" type="TextureRect" parent="Interface/Menu"]
+[node name="Logo" type="Control" parent="Interface/Menu"]
 offset_right = 460.0
 offset_bottom = 122.0
 mouse_filter = 2
-texture = SubResource("logo_frame")
+script = ExtResource("6")
 
 [node name="Glitter" type="Control" parent="Interface/Menu"]
 mouse_filter = 2

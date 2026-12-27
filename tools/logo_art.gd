@@ -77,6 +77,62 @@ func bar() -> Image:
 	return c.img
 
 
+## The logo out of focus, 4 frames below each other in blocks of 2, 4, 8 and 16 pixels,
+## then one frame with the letters white-hot. The further out of focus, the further a blue
+## and a pink ghost slide apart. The bar stays sharp in all of them.
+func focus() -> Image:
+	_shape()
+	var still := _still()
+	var out := Image.create_empty(W, H * 5, false, Image.FORMAT_RGBA8)
+	for f in 4:
+		out.blit_rect(_blocks(still, 2 << f, [1, 2, 5, 9][f]), Rect2i(0, 0, W, H), Vector2i(0, f * H))
+	var hot := Canvas.new(W, H)
+	for y in H:
+		for x in W:
+			var d := _far[y * W + x] - FAT
+			if _solid(x, y):
+				hot.px(x, y, P.WHITE if _solid(x - 1, y - 1) and _solid(x + 1, y + 1) else P.CREAM)
+			elif d < 4.0:
+				hot.px(x, y, P.PINK if d < 2.0 else P.ORCHID)
+			elif d < 7.5:
+				hot.px(x, y, P.PLUM)
+	out.blit_rect(hot.img, Rect2i(0, 0, W, H), Vector2i(0, 4 * H))
+	for f in 5:
+		out.blit_rect(still, Rect2i(0, BAR_Y - 1, W, BAR_H + 1), Vector2i(0, f * H + BAR_Y - 1))
+	return out
+
+
+func _blocks(still: Image, size: int, apart: int) -> Image:
+	var c := Canvas.new(W, H)
+	var cols := ceili(float(W) / size)
+	var rows := ceili(float(H) / size)
+	var tones := {}
+	for by in rows:
+		for bx in cols:
+			var sum := Color(0, 0, 0, 0)
+			var face := 0
+			var rim := 0
+			for y in range(by * size, mini(H, (by + 1) * size)):
+				for x in range(bx * size, mini(W, (bx + 1) * size)):
+					# The bar is no part of the letters here.
+					if _far[y * W + x] <= FAT:
+						var tone := still.get_pixel(x, y)
+						sum += Color(tone.r, tone.g, tone.b, 1.0)
+						face += 1
+					elif _far[y * W + x] <= FAT + 7.5:
+						rim += 1
+			if face >= size * size * 0.4:
+				tones[Vector2i(bx, by)] = Canvas.nearest(Color(sum.r / face, sum.g / face, sum.b / face))
+			elif face + rim >= size * size * 0.5:
+				c.rect(bx * size, by * size, size, size, P.WINE)
+	for ghost in [[-apart, P.AZURE], [apart, P.ORCHID]]:
+		for at: Vector2i in tones:
+			c.rect(at.x * size + ghost[0], at.y * size, size, size, ghost[1])
+	for at: Vector2i in tones:
+		c.rect(at.x * size, at.y * size, size, size, tones[at])
+	return c.img
+
+
 ## A star of light that opens and closes, 7 frames of 27x27, ice on row 0 and pink on
 ## row 1. The arms reach out past the bar.
 func glint() -> Image:

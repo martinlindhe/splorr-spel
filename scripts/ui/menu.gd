@@ -14,16 +14,11 @@ const PAGES := {
 	Page.END: [["PLAY AGAIN", "level1"], ["TITLE", "title"]],
 }
 
-## The shine crosses the logo in these many frames, then the logo rests.
-const LOGO_FRAMES := 12
-const LOGO_STEP := 0.05
-const LOGO_REST := 4.0
-
 var page := Page.TITLE
 
 var _time := 0.0
 
-@onready var _logo: TextureRect = $Logo
+@onready var _logo: LogoShow = $Logo
 @onready var _logo_bar: TextureRect = $LogoBar
 @onready var _glitter: LogoGlitter = $Glitter
 @onready var _name: Label = $Name
@@ -39,6 +34,7 @@ func _ready() -> void:
 	frame.set_border_width_all(1)
 	frame.set_content_margin_all(5)
 	frame.anti_aliasing = false
+	_logo.etched.connect(_glitter.burst)
 	_line.add_theme_stylebox_override("normal", frame)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -50,6 +46,8 @@ func open(which: Page) -> void:
 	_logo_bar.visible = _logo.visible
 	_glitter.visible = _logo.visible
 	_name.visible = not _logo.visible
+	if _logo.visible:
+		_logo.start()
 	match page:
 		Page.TITLE:
 			_line.text = "SPACE FARMER" + ("\nBEST %06d" % Settings.best if Settings.best > 0 else "")
@@ -131,8 +129,8 @@ func _place() -> void:
 	_logo_bar.size = Vector2(get_viewport_rect().size.x, 122)
 	_glitter.position = _logo_bar.position
 	_glitter.size = _logo_bar.size
-	var frame := int(fmod(_time, LOGO_REST) / LOGO_STEP)
-	(_logo.texture as AtlasTexture).region.position.y = 122 * (frame if frame < LOGO_FRAMES else 0)
+	_glitter.logo_x = _logo.position.x - _logo_bar.position.x
+	_glitter.letters = _logo.sharp()
 	_line.position = Vector2(middle - floorf(_line.size.x / 2.0), top + (56 if page == Page.TITLE else 24))
 	if page == Page.TITLE and size.y < 310.0:
 		# On a low screen the ship stands right below the logo, so the line moves aside.

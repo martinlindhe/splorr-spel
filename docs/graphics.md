@@ -31,11 +31,25 @@ its lights off. (`FoeArt.ship` in `tools/foe_art.gd`)
 
 The title screen shows the band's own SPLORR logo, redrawn as pixels after their poster:
 round, fat letters cut by a bar that runs to both edges of the screen, however wide it is.
-Chrome in flat bands, a purple neon ring and a shine that sweeps past every four seconds
-give it an eighties look. The bar glitters a little now and then, never in a rhythm: small
+Chrome in flat bands and a purple neon ring give it an eighties look. The bar glitters a little now and then, never in a rhythm: small
 stars open and close on it, and sometimes a gleam runs along it first
-(`scripts/ui/logo_glitter.gd`). It is the only picture with letters in it; all other text uses the
+(`scripts/ui/logo_glitter.gd`). Small lights also twinkle on the edges of the letters. It is the only picture with letters in it; all other text uses the
 pixel font.
+
+![The lasers](images/title_lasers.png)
+
+The logo rests most of the time. Every few seconds, never in a rhythm, one of its tricks
+comes round (`scripts/ui/logo_show.gd`):
+
+- a shine sweeps past;
+- the picture hunts for focus: it goes to blocks of 2, 4 and 8 pixels and back, while a blue
+  and a pink ghost slide apart and strips of it slip sideways;
+- it falls apart into blocks of 16 pixels, and two lasers from the upper corners of the
+  screen burn it sharp again, from both ends to the O. The letters are white-hot where the
+  beams just were, sparks fly, and it ends with stars all over. The title opens this way too.
+
+The bar stays sharp all the time. The blocks are drawn beforehand in the game's colors
+(`focus()` in `tools/logo_art.gd`), and the beams consist of whole pixels.
 
 ## The start screen
 

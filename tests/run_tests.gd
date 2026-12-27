@@ -56,6 +56,7 @@ func _rules() -> void:
 	_arena_rules()
 	_hole_rules()
 	_glitter_rules()
+	_logo_rules()
 	_boarding_rules()
 	_arrival_rules()
 	_drowning_rules()
@@ -103,6 +104,39 @@ func _phone_rules() -> void:
 		var feet := stage.position.y + y
 		_check("the band at %d is on a phone's screen" % y, feet >= 64.0 and feet < 264.0 - 30.0, feet)
 	stage.free()
+
+
+func _logo_rules() -> void:
+	var logo := LogoShow.new()
+	add_child(logo)
+	var met: Array[int] = []
+	logo.etched.connect(func(): met.append(1))
+	logo.start()
+	_check("the title opens with the lasers", not logo.sharp())
+	for i in int((LogoShow.HOLD + LogoShow.BURN) * 60.0) + 2:
+		logo.tick(1.0 / 60.0)
+	_check("the lasers leave a sharp logo", logo.sharp() and met.size() == 1, met.size())
+	var clear := 0
+	var begun := {}
+	var starts: Array[int] = []
+	var most := 0
+	var was := logo.act
+	for i in 60 * 120:
+		logo.tick(1.0 / 60.0)
+		clear += int(logo.sharp())
+		most = maxi(most, logo.sparks.size())
+		if logo.act != was and was == LogoShow.Act.REST:
+			begun[logo.act] = true
+			starts.append(i)
+		was = logo.act
+	_check("the logo can be read most of the time", clear > 60 * 120 * 0.7, clear / 7200.0)
+	_check("shine, focus and lasers all come round", begun.size() == 3, begun.keys())
+	_check("the sparks of the lasers go out", most > 5 and most < 120, most)
+	var gaps := {}
+	for i in range(1, starts.size()):
+		gaps[(starts[i] - starts[i - 1]) / 15] = true
+	_check("the logo has no rhythm", gaps.size() >= 5, gaps.keys())
+	logo.free()
 
 
 func _glitter_rules() -> void:

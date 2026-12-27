@@ -69,9 +69,15 @@ func _still(_l: Level) -> Controls:
 
 
 func _screens() -> void:
-	# While the band is climbing aboard.
+	# The logo is stepped by hand too: first the lasers, then at rest.
+	var logo := main.menu._logo
+	logo.set_process(false)
 	for i in 312:
 		main._process(1.0 / 60.0)
+		logo.tick(1.0 / 60.0)
+		if i == 58:
+			await _shot("title_lasers")
+	logo._go(LogoShow.Act.REST)
 	await _shot("title")
 	_begin(2)
 	_play(1.0, _still)
