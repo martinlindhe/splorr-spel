@@ -110,7 +110,7 @@ func _logo_rules() -> void:
 	var logo := LogoShow.new()
 	add_child(logo)
 	var met: Array[int] = []
-	logo.etched.connect(func(): met.append(1))
+	logo.whole.connect(func(): met.append(1))
 	logo.start()
 	_check("the title opens with the lasers", not logo.sharp())
 	for i in int((LogoShow.HOLD + LogoShow.BURN) * 60.0) + 2:
@@ -129,9 +129,21 @@ func _logo_rules() -> void:
 			begun[logo.act] = true
 			starts.append(i)
 		was = logo.act
-	_check("the logo can be read most of the time", clear > 60 * 120 * 0.7, clear / 7200.0)
-	_check("shine, focus and lasers all come round", begun.size() == 3, begun.keys())
+	_check("the logo can be read most of the time", clear > 60 * 120 * 0.58, clear / 7200.0)
+	_check("the shine, every glitch and the blur come round", begun.size() == 5, begun.keys())
 	_check("the sparks of the lasers go out", most > 5 and most < 120, most)
+	# Once it blurs it goes all the way, stays away and teleports back.
+	logo._go(LogoShow.Act.LOSE)
+	var way: Array[int] = [logo.act]
+	var away := 0
+	while logo.act != LogoShow.Act.REST and way.size() < 9:
+		logo.tick(1.0 / 60.0)
+		away += int(logo.act == LogoShow.Act.GONE and logo.bar_reach() == 0.0)
+		if logo.act != way[-1]:
+			way.append(logo.act)
+	_check("a blurred logo disappears before it comes back", way == [LogoShow.Act.LOSE, LogoShow.Act.VANISH, LogoShow.Act.GONE, LogoShow.Act.TELEPORT, LogoShow.Act.REST], way)
+	_check("it stays away for a few seconds", away > 60 * 2.5 and away < 60 * 5, away)
+	_check("the bar is back too", logo.bar_reach() == 1.0)
 	var gaps := {}
 	for i in range(1, starts.size()):
 		gaps[(starts[i] - starts[i - 1]) / 15] = true

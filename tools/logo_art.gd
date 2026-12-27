@@ -77,13 +77,13 @@ func bar() -> Image:
 	return c.img
 
 
-## The logo out of focus, 4 frames below each other in blocks of 2, 4, 8 and 16 pixels,
-## then one frame with the letters white-hot. The further out of focus, the further a blue
-## and a pink ghost slide apart. The bar stays sharp in all of them.
+## The logo in trouble, 9 frames below each other. First out of focus, in blocks of 2, 4, 8
+## and 16 pixels, then with the letters white-hot, then what _weak() draws. The further out of focus, the further a blue
+## and a pink ghost slide apart. The bar stays sharp in the first five.
 func focus() -> Image:
 	_shape()
 	var still := _still()
-	var out := Image.create_empty(W, H * 5, false, Image.FORMAT_RGBA8)
+	var out := Image.create_empty(W, H * 9, false, Image.FORMAT_RGBA8)
 	for f in 4:
 		out.blit_rect(_blocks(still, 2 << f, [1, 2, 5, 9][f]), Rect2i(0, 0, W, H), Vector2i(0, f * H))
 	var hot := Canvas.new(W, H)
@@ -99,7 +99,73 @@ func focus() -> Image:
 	out.blit_rect(hot.img, Rect2i(0, 0, W, H), Vector2i(0, 4 * H))
 	for f in 5:
 		out.blit_rect(still, Rect2i(0, BAR_Y - 1, W, BAR_H + 1), Vector2i(0, f * H + BAR_Y - 1))
+	for f in 4:
+		out.blit_rect(_weak(f), Rect2i(0, 0, W, H), Vector2i(0, (5 + f) * H))
 	return out
+
+
+## Letters without the bar: 0 is a hologram short of power, with every other line missing,
+## 1 only the outline, 2 and 3 flat blue and pink shapes for a split of colors.
+func _weak(kind: int) -> Image:
+	var c := Canvas.new(W, H)
+	for y in H:
+		if y >= BAR_Y - 1 and y < BAR_Y + BAR_H:
+			continue
+		for x in W:
+			var d := _far[y * W + x] - FAT
+			match kind:
+				0:
+					if y % 2 == 0 and d < 7.5:
+						c.px(x, y, P.NIGHT if d > 4.0 else P.DEEP if d > 0.0 else P.ICE if d > -2.0 else P.SKY if y < BAR_Y else P.AZURE)
+				1:
+					if d <= 0.0 and d > -1.5:
+						c.px(x, y, P.COBALT)
+				2:
+					if d <= 0.0:
+						c.px(x, y, P.AZURE)
+				3:
+					if d <= 0.0:
+						c.px(x, y, P.ORCHID)
+	return c.img
+
+
+## The bar when power is short.
+func bar_dim() -> Image:
+	var c := Canvas.new(8, H)
+	for y in range(BAR_Y - 1, BAR_Y + BAR_H, 2):
+		c.rect(0, y, 8, 1, P.SKY if y < BAR_Y + 5 else P.COBALT)
+	return c.img
+
+
+## Signs from no human alphabet that stand in for the letters, 8 of them, 64x96 each, in the
+## chrome of the logo.
+func glyphs() -> Image:
+	var out := Canvas.new(64 * 8, 96)
+	for g in 8:
+		# Drawn on a grid of 6x9 and enlarged ten times, so that the strokes are as fat as letters.
+		var small := Canvas.new(6, 9)
+		small.glyph(0, 0, 6, 9, 40 + g * 3, P.WHITE)
+		small.rect(1 + g % 4, 2 + g % 5, 2, 1, P.WHITE)
+		for ring in 2:
+			for y in 9:
+				for x in 6:
+					if small.img.get_pixel(x, y).a == 0.0:
+						continue
+					var at := Vector2i(g * 64 + 2 + x * 10, 3 + y * 10)
+					if ring == 0:
+						out.rect(at.x - 2, at.y - 2, 14, 14, P.PLUM)
+						continue
+					for k in 10:
+						# The logo's own colors for that height; the signs start 12 rows down.
+						out.rect(at.x, at.y + k, 10, 1, _band_tone(at.y + k + 12))
+	return out.img
+
+
+func _band_tone(y: int) -> Color:
+	for band in [[32, P.AZURE], [40, P.SKY], [51, P.ICE], [58, P.PEARL], [82, P.WHITE], [89, P.BLUSH], [96, P.PINK]]:
+		if y < band[0]:
+			return band[1]
+	return P.ORCHID
 
 
 func _blocks(still: Image, size: int, apart: int) -> Image:

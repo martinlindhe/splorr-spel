@@ -1,6 +1,6 @@
 # Audio
 
-All sounds are made from code by `tools/build_sound.gd` and saved in `assets/audio`: 28
+All sounds are made from code by `tools/build_sound.gd` and saved in `assets/audio`: 29
 effects and two songs that loop, `space` for the title and level 1, `stage` for level 2.
 
 `scripts/sound.gd` is loaded with the game under the name `Sound`:

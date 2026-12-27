@@ -15,7 +15,7 @@ var _rng := RandomNumberGenerator.new()
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	_rng.seed = 99
-	var jobs: Array[Callable] = [_shots, _hits, _band, _signals, _space_song, _stage_song]
+	var jobs: Array[Callable] = [_shots, _teleport, _hits, _band, _signals, _space_song, _stage_song]
 	var task := WorkerThreadPool.add_group_task(func(i: int): jobs[i].call(), jobs.size())
 	WorkerThreadPool.wait_for_group_task_completion(task)
 	quit()
@@ -121,6 +121,17 @@ func _shots() -> void:
 	_tone(s, 0.0, 0.12, 900.0, 2600.0, Wave.NOISE, 0.7, 0.8)
 	_tone(s, 0.05, 0.22, 420.0, 130.0, Wave.SINE, 0.8, 1.4, 0.12)
 	_save("spit", s, 0.6)
+
+
+func _teleport() -> void:
+	# Blirp! Two quick chirps upwards and a shimmer that dies away.
+	var b := _buffer(1.0)
+	_tone(b, 0.0, 0.08, 380.0, 1500.0, Wave.SINE, 0.9, 0.6)
+	_tone(b, 0.09, 0.11, 700.0, 2900.0, Wave.SINE, 0.9, 0.7)
+	_tone(b, 0.09, 0.09, 350.0, 1450.0, Wave.PULSE, 0.25, 1.0)
+	for k in 9:
+		_tone(b, 0.26 + k * 0.07, 0.10, _hz(84 + [0, 7, 3, 10, 5, 12, 7, 15, 12][k]), _hz(86 + [0, 7, 3, 10, 5, 12, 7, 15, 12][k]), Wave.TRIANGLE, 0.28 - k * 0.022, 1.6)
+	_save("blirp", b, 0.4)
 
 
 func _hits() -> void:

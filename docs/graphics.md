@@ -38,19 +38,26 @@ pixel font.
 
 ![The lasers](images/title_lasers.png)
 
-The logo rests most of the time. Every few seconds, never in a rhythm, one of its tricks
-comes round (`scripts/ui/logo_show.gd`):
+When the title opens, two lasers from the upper corners of the screen burn the logo out of
+blocks of 16 pixels, from both ends to the O. The letters are white-hot where the beams just
+were, sparks fly, and it ends with stars all over. Then the logo rests. Every few seconds,
+never in a rhythm, one of its tricks comes round (`scripts/ui/logo_show.gd`):
 
-- a shine sweeps past;
-- the picture hunts for focus: it goes to blocks of 2, 4 and 8 pixels and back, while a blue
-  and a pink ghost slide apart and strips of it slip sideways;
-- it falls apart into blocks of 16 pixels, and two lasers from the upper corners of the
-  screen burn it sharp again, from both ends to the O. The letters are white-hot where the
-  beams just were, sparks fly, and it ends with stars all over. The title opens this way too.
+- **Shine:** a band of light sweeps past.
+- **Short of power:** the logo is a hologram that sags to blue lines, then to an outline, and
+  goes out for a moment. It never blinks more than three times a second, which is hard on
+  the eyes.
+- **Bad cable:** blue and pink slide apart, pieces land in the wrong place or are lost, and
+  columns smear sideways.
+- **Scramble:** the letters turn into invented signs and are put right one by one.
+- **Blur and teleport:** the logo blurs into ever bigger blocks, the blocks go out one by one
+  and the bar closes towards the middle. Nothing is left for three to four seconds. Then, with
+  a "blirp", a star flashes, the bar shoots out and the letters arrive in columns of light.
 
-The bar stays sharp all the time. The blocks are drawn beforehand in the game's colors
-(`focus()` in `tools/logo_art.gd`), and the beams consist of whole pixels.
+![The hologram short of power, the bad cable, the scramble and the teleport](images/title_glitches.png)
 
+All frames are drawn beforehand in the game's colors (`focus()` and `glyphs()` in
+`tools/logo_art.gd`); the code only picks pieces of them and moves them by whole pixels.
 ## The start screen
 
 - The tagline is "SPACE FARMER". The best score is shown under it once there is one.

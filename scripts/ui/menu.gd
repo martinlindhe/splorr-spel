@@ -5,6 +5,9 @@ extends Control
 
 signal chosen(what: String)
 
+const BAR := preload("res://assets/ui/logo_bar.png")
+const BAR_DIM := preload("res://assets/ui/logo_bar_dim.png")
+
 enum Page { TITLE, PAUSE, LOST, END }
 
 const PAGES := {
@@ -34,7 +37,8 @@ func _ready() -> void:
 	frame.set_border_width_all(1)
 	frame.set_content_margin_all(5)
 	frame.anti_aliasing = false
-	_logo.etched.connect(_glitter.burst)
+	_logo.whole.connect(_glitter.burst)
+	_logo.blipped.connect(func(): Sound.play("blirp"))
 	_line.add_theme_stylebox_override("normal", frame)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -125,11 +129,17 @@ func _place() -> void:
 	_name.position = Vector2(middle - floorf(_name.size.x * _name.scale.x / 2.0), top - floorf((_name.size.y - 2.5) * _name.scale.y / 2.0) + roundf(sin(_time * 2.0) * 2.0))
 	_logo.position = Vector2(middle - 230, top - 74)
 	# The bar crosses the whole screen, also beside a notch.
-	_logo_bar.position = Vector2(-position.x, _logo.position.y)
-	_logo_bar.size = Vector2(get_viewport_rect().size.x, 122)
-	_glitter.position = _logo_bar.position
-	_glitter.size = _logo_bar.size
-	_glitter.logo_x = _logo.position.x - _logo_bar.position.x
+	_glitter.position = Vector2(-position.x, _logo.position.y)
+	_glitter.size = Vector2(get_viewport_rect().size.x, 122)
+	# It closes towards the middle of the logo when the logo goes away.
+	var reach := _logo.bar_reach()
+	var left := roundf(lerpf(middle, _glitter.position.x, reach))
+	_logo_bar.position = Vector2(left, _logo.position.y)
+	_logo_bar.size = Vector2(roundf(lerpf(middle, _glitter.position.x + _glitter.size.x, reach)) - left, 122)
+	_logo_bar.visible = _logo.visible and reach > 0.0
+	_logo_bar.texture = BAR_DIM if _logo.bar_dim() else BAR
+	_glitter.logo_x = _logo.position.x - _glitter.position.x
+	_glitter.bar = reach >= 1.0 and not _logo.bar_dim()
 	_glitter.letters = _logo.sharp()
 	_line.position = Vector2(middle - floorf(_line.size.x / 2.0), top + (56 if page == Page.TITLE else 24))
 	if page == Page.TITLE and size.y < 310.0:

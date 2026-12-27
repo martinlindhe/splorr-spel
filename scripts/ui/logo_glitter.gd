@@ -32,6 +32,8 @@ var twinkles: Array[Dictionary] = []
 ## Left edge of the logo, and whether its letters are sharp enough to twinkle.
 var logo_x := 0.0
 var letters := true
+## Whether the bar is there to glitter.
+var bar := true
 
 var _rest := 0.8
 var _next := 0.5
@@ -51,6 +53,8 @@ func tick(delta: float) -> void:
 	for s in stars:
 		s.age += delta
 	stars = stars.filter(func(s): return s.age < GLINT_FRAMES * GLINT_STEP)
+	if not bar:
+		gleam = {}
 	if gleam:
 		gleam.age += delta
 		if gleam.age * GLEAM_SPEED >= absf(gleam.to - gleam.from):
@@ -65,7 +69,7 @@ func tick(delta: float) -> void:
 		_next = _rng.randf_range(0.15, 0.9)
 		if letters:
 			twinkles.append({"edge": _rng.randi() % EDGES.size(), "age": 0.0, "row": int(_rng.randf() < 0.35)})
-	if not busy():
+	if bar and not busy():
 		_rest -= delta
 		if _rest <= 0.0:
 			_rest = _rng.randf_range(REST_MIN, REST_MAX)
